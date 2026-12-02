@@ -6,11 +6,13 @@ import {
   META_ONLY,
   META_FIXES,
 } from "./product-articles-2026-11b";
+import { PRODUCT_ARTICLES_2026_12 } from "./product-articles-2026-12";
 
 const PRODUCT_ARTICLES = [
   ...BASE_ARTICLES,
   ...PRODUCT_ARTICLES_2026_11,
   ...PRODUCT_ARTICLES_2026_11B,
+  ...PRODUCT_ARTICLES_2026_12,
 ];
 
 // Đưa bài viết mô tả sản phẩm soạn trong code (product-articles.ts) lên DB.
