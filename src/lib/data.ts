@@ -183,18 +183,59 @@ export async function getAllProducts(): Promise<Product[]> {
   return loadAllProducts();
 }
 
-/** Số máy tối đa cho khối Flash Sale trang chủ (khối là 1 lưới, không phân trang). */
-const FLASH_SALE_LIMIT = 8;
+/** Số máy cho khối Flash Sale trang chủ (bốc ngẫu nhiên từ các máy còn hàng). */
+const FLASH_SALE_LIMIT = 16;
+/** Trần số máy xét khi bốc ngẫu nhiên (chỉ lấy id + giá, rất nhẹ). */
+const FLASH_POOL_CAP = 400;
 
+function shuffle<T>(arr: T[]): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/**
+ * Flash Sale: bốc NGẪU NHIÊN các máy CÒN HÀNG.
+ * Ưu tiên máy admin tích Flash Sale; nếu chưa đủ FLASH_SALE_LIMIT thì bù bằng
+ * máy còn hàng đang có giá giảm (oldPrice > price). Trang chủ ISR nên mỗi lần
+ * làm mới sẽ ra bộ máy khác; thứ tự còn được xáo lại ở trình duyệt.
+ */
 export async function getFlashSaleProducts(): Promise<Product[]> {
-  if (NO_DB) return FLASH_SALE_PRODUCTS;
-  const rows = await prisma.product.findMany({
-    where: { isFlashSale: true, active: true, stockStatus: "con_hang" },
-    ...withBrand,
-    orderBy: { sort: "asc" },
-    take: FLASH_SALE_LIMIT,
+  if (NO_DB) return shuffle(FLASH_SALE_PRODUCTS);
+  const pool = await prisma.product.findMany({
+    where: {
+      active: true,
+      stockStatus: "con_hang",
+      OR: [{ isFlashSale: true }, { oldPrice: { not: null } }],
+    },
+    select: { id: true, isFlashSale: true, price: true, oldPrice: true },
+    take: FLASH_POOL_CAP,
   });
-  return rows.map((r) => toProduct(r as PrismaProductWithBrand));
+  const ticked = pool.filter((p) => p.isFlashSale);
+  const discounted = pool.filter(
+    (p) => !p.isFlashSale && p.oldPrice != null && p.oldPrice > p.price,
+  );
+  const ids = [...shuffle(ticked), ...shuffle(discounted)]
+    .slice(0, FLASH_SALE_LIMIT)
+    .map((p) => p.id);
+  if (!ids.length) return [];
+  const rows = await prisma.product.findMany({
+    where: { id: { in: ids } },
+    ...withBrand,
+    omit: { description: true },
+  });
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  return shuffle(
+    ids
+      .map((id) => byId.get(id))
+      .filter((r): r is NonNullable<typeof r> => !!r)
+      .map((r) =>
+        toProduct({ ...r, description: null } as unknown as PrismaProductWithBrand),
+      ),
+  );
 }
 
 /** Số máy tối đa cho khối "Sản phẩm nổi bật" (khối này có tab hãng + xem thêm). */

@@ -53,68 +53,72 @@ function FlashCard({
     )
     .slice(0, 3);
 
+  const sold = stock.total - stock.remaining;
+  const pct = Math.max(8, Math.round((stock.remaining / stock.total) * 100));
+
   return (
     <Link
       href={`/${product.slug}`}
-      className="group flex w-[232px] shrink-0 flex-col border-r border-line px-3 py-2 last:border-r-0 max-[460px]:w-[180px] max-[460px]:px-2"
+      className="group flex shrink-0 snap-start flex-col rounded-xl border border-line bg-white p-2.5 transition hover:-translate-y-0.5 hover:border-[#1677F0]/40 hover:shadow-[0_8px_20px_rgba(11,59,184,0.12)] basis-[calc((100%-12px)/2)] sm:basis-[calc((100%-24px)/3)] md:basis-[calc((100%-36px)/4)] lg:basis-[calc((100%-48px)/5)]"
     >
-      {/* Ảnh bên trái + thông số dọc bên phải */}
-      <div className="flex gap-2">
-        <div className="relative aspect-square w-[62%] shrink-0">
-          {cover ? (
-            <Image
-              src={cover}
-              alt={product.name}
-              fill
-              sizes="150px"
-              className="object-contain transition duration-300 group-hover:scale-105"
-            />
-          ) : (
-            <ProductImage accent={product.accent} uid={product.slug} />
-          )}
-        </div>
-        <ul className="flex min-w-0 flex-1 flex-col justify-center gap-2.5">
-          {specs.map(({ Icon, value }, i) => (
-            <li key={i} className="flex flex-col items-center gap-0.5 text-center">
-              <Icon className="h-4 w-4 text-muted" />
-              <span className="line-clamp-2 text-[10.5px] leading-tight text-ink-2">
-                {value}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {/* Còn X/Y suất */}
-      <span className="mt-2 inline-flex w-fit items-center gap-1 rounded-full bg-gradient-to-r from-[#FFE7A3] to-white py-0.5 pl-1 pr-3 text-[11.5px] font-bold text-ink">
-        <BoltIcon className="h-3.5 w-3.5 text-[#F59E0B]" />
-        Còn {stock.remaining}/{stock.total} suất
-      </span>
-
-      {/* Ô giá đỏ + tag % vàng */}
-      <div className="mt-1.5 flex overflow-hidden rounded-lg">
-        <div className="min-w-0 flex-1 bg-gradient-to-r from-[#D7261E] to-[#EF3B2D] px-2.5 py-1.5 text-white">
-          <p className="text-[17px] font-extrabold leading-tight max-[460px]:text-[15px]">
-            {formatPrice(product.price)}
-          </p>
-          {product.oldPrice ? (
-            <s className="text-[11.5px] text-white/75">
-              {formatPrice(product.oldPrice)}
-            </s>
-          ) : (
-            <span className="text-[11.5px]">&nbsp;</span>
-          )}
-        </div>
+      {/* Ảnh vuông + tag giảm % góc trái */}
+      <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-[#F6F8FC]">
+        {cover ? (
+          <Image
+            src={cover}
+            alt={product.name}
+            fill
+            sizes="(max-width: 640px) 45vw, (max-width: 768px) 30vw, (max-width: 1024px) 22vw, 220px"
+            className="object-contain p-2 transition duration-300 group-hover:scale-105"
+          />
+        ) : (
+          <ProductImage accent={product.accent} uid={product.slug} />
+        )}
         {discount > 0 && (
-          <div className="flex items-center bg-gradient-to-r from-[#FFE259] to-[#FFC53D] px-2.5 text-[15px] font-extrabold text-[#D7261E] max-[460px]:px-1.5 max-[460px]:text-[13px]">
+          <span className="absolute left-1.5 top-1.5 rounded-md bg-gradient-to-r from-[#D7261E] to-[#EF3B2D] px-1.5 py-0.5 text-[12px] font-extrabold text-white shadow">
             -{discount}%
-          </div>
+          </span>
         )}
       </div>
 
-      <p className="mt-2 line-clamp-2 min-h-[36px] text-[13px] font-medium leading-snug text-ink group-hover:text-[#0B3BB8]">
+      <p className="mt-2 line-clamp-2 min-h-[36px] text-[13px] font-semibold leading-snug text-ink group-hover:text-[#0B3BB8]">
         {product.name}
       </p>
+
+      {/* Thông số rút gọn dạng chip */}
+      <ul className="mt-1.5 flex min-h-[22px] flex-wrap gap-1">
+        {specs.map(({ Icon, value }, i) => (
+          <li
+            key={i}
+            className="inline-flex max-w-full items-center gap-1 rounded bg-[#F1F4F9] px-1.5 py-0.5 text-[10.5px] leading-tight text-ink-2"
+          >
+            <Icon className="h-3 w-3 shrink-0 text-muted" />
+            <span className="truncate">{value}</span>
+          </li>
+        ))}
+      </ul>
+
+      {/* Giá */}
+      <div className="mt-auto pt-2">
+        <p className="text-[17px] font-extrabold leading-tight text-[#D7261E] max-[460px]:text-[15px]">
+          {formatPrice(product.price)}
+        </p>
+        <s className="block min-h-[16px] text-[12px] text-muted">
+          {product.oldPrice ? formatPrice(product.oldPrice) : ""}
+        </s>
+      </div>
+
+      {/* Thanh suất còn lại */}
+      <div className="relative mt-2 h-[18px] overflow-hidden rounded-full bg-[#FFE7D6]">
+        <div
+          className="h-full rounded-full bg-gradient-to-r from-[#FF8A00] to-[#EF3B2D]"
+          style={{ width: `${pct}%` }}
+        />
+        <span className="absolute inset-0 flex items-center justify-center gap-1 text-[11px] font-bold text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.35)]">
+          <BoltIcon className="h-3 w-3 text-[#FFE259]" />
+          {sold > 0 ? `Còn ${stock.remaining}/${stock.total} suất` : "Vừa mở bán"}
+        </span>
+      </div>
     </Link>
   );
 }
@@ -178,7 +182,7 @@ export function FlashSale({
           </div>
 
           {/* Khung trắng chứa thẻ máy */}
-          <div className="mx-3 mb-3 rounded-xl bg-white p-2 max-[640px]:mx-2 max-[640px]:mb-2">
+          <div className="mx-3 mb-3 rounded-xl bg-[#EEF3FC] p-3 max-[640px]:mx-2 max-[640px]:mb-2 max-[640px]:p-2">
             <FlashSlider>
               {flashProducts.map((product, i) => (
                 <FlashCard
