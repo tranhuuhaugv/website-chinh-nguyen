@@ -59,17 +59,17 @@ function FlashCard({
   return (
     <Link
       href={`/${product.slug}`}
-      className="group flex shrink-0 snap-start flex-col rounded-xl border border-line bg-white p-2.5 transition hover:-translate-y-0.5 hover:border-[#1677F0]/40 hover:shadow-[0_8px_20px_rgba(11,59,184,0.12)] basis-[calc((100%-12px)/2)] sm:basis-[calc((100%-24px)/3)] md:basis-[calc((100%-36px)/4)] lg:basis-[calc((100%-48px)/5)]"
+      className="group flex min-w-0 shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-[#E3EAF6] bg-white p-3 shadow-[0_2px_8px_rgba(15,40,100,0.05)] transition hover:-translate-y-0.5 hover:border-[#BFD3F5] hover:shadow-[0_10px_24px_rgba(11,59,184,0.12)] basis-[calc((100%-12px)/2)] sm:basis-[calc((100%-24px)/3)] md:basis-[calc((100%-36px)/4)] lg:basis-[calc((100%-48px)/5)]"
     >
       {/* Ảnh vuông + tag giảm % góc trái */}
-      <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-[#F6F8FC]">
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-white">
         {cover ? (
           <Image
             src={cover}
             alt={product.name}
             fill
             sizes="(max-width: 640px) 45vw, (max-width: 768px) 30vw, (max-width: 1024px) 22vw, 220px"
-            className="object-contain p-2 transition duration-300 group-hover:scale-105"
+            className="object-contain p-1.5 transition duration-300 group-hover:scale-105"
           />
         ) : (
           <ProductImage accent={product.accent} uid={product.slug} />
@@ -81,21 +81,28 @@ function FlashCard({
         )}
       </div>
 
-      <p className="mt-2 line-clamp-2 min-h-[36px] text-[13px] font-semibold leading-snug text-ink group-hover:text-[#0B3BB8]">
+      <p className="mt-2.5 line-clamp-2 h-[36px] text-[13px] font-semibold leading-snug text-ink group-hover:text-[#0B3BB8]">
         {product.name}
       </p>
 
       {/* Thông số rút gọn dạng chip */}
-      <ul className="mt-1.5 flex min-h-[22px] flex-wrap gap-1">
-        {specs.map(({ Icon, value }, i) => (
-          <li
-            key={i}
-            className="inline-flex max-w-full items-center gap-1 rounded bg-[#F1F4F9] px-1.5 py-0.5 text-[10.5px] leading-tight text-ink-2"
-          >
-            <Icon className="h-3 w-3 shrink-0 text-muted" />
-            <span className="truncate">{value}</span>
-          </li>
-        ))}
+      <ul className="mt-2 flex flex-col gap-1 rounded-lg bg-[#F5F8FD] px-2 py-1.5">
+        {[0, 1, 2].map((i) => {
+          const s = specs[i];
+          return (
+            <li
+              key={i}
+              className="flex h-[18px] min-w-0 items-center gap-1.5 text-[11.5px] leading-none text-ink-2"
+            >
+              {s && (
+                <>
+                  <s.Icon className="h-3.5 w-3.5 shrink-0 text-[#6B86B8]" />
+                  <span className="truncate">{s.value}</span>
+                </>
+              )}
+            </li>
+          );
+        })}
       </ul>
 
       {/* Giá */}
@@ -182,7 +189,7 @@ export function FlashSale({
           </div>
 
           {/* Khung trắng chứa thẻ máy */}
-          <div className="mx-3 mb-3 rounded-xl bg-[#EEF3FC] p-3 max-[640px]:mx-2 max-[640px]:mb-2 max-[640px]:p-2">
+          <div className="mx-3 mb-3 rounded-xl bg-gradient-to-b from-[#F3F7FE] to-[#E8F0FD] p-3 max-[640px]:mx-2 max-[640px]:mb-2 max-[640px]:p-2">
             <FlashSlider>
               {flashProducts.map((product, i) => (
                 <FlashCard
