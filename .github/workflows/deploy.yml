@@ -5,6 +5,12 @@ on:
     branches: [master]
   workflow_dispatch: # cho phép bấm chạy tay trong tab Actions
 
+# Push liên tiếp -> các lần deploy XẾP HÀNG chạy lần lượt, không chồng nhau
+# (lần sau xoá .next khi lần trước đang build -> "rm: Directory not empty").
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
