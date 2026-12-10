@@ -1,0 +1,249 @@
+import { PrismaClient, Prisma } from "@prisma/client";
+
+// Sửa sản phẩm trên web theo đợt đối chiếu kho (Google Sheet) ↔ website.
+// - Mỗi đợt (BATCHES) chỉ chạy ĐÚNG 1 LẦN: xong ghi khoá Setting `stock-fix:<id>`,
+//   nên deploy lần sau không đè lại chỗ admin đã sửa tay sau đó.
+// - Trước khi sửa, sao lưu bản cũ của các SP vào Setting `stock-fix-backup:<id>`.
+// - Mỗi sản phẩm sửa ĐỒNG BỘ: tên, thông số, bài viết (description), meta, tùy chọn,
+//   giá, tình trạng. Đổi cấu hình bằng danh sách thay chữ `replace` áp lên mọi
+//   trường chữ + bài viết.
+// - Giá = giá kho trừ 10.000đ (VD kho 14tr5 -> 14.490.000).
+// Chạy tay: `npm run db:stock-fixes` (deploy.yml tự chạy trước khi build).
+
+const prisma = new PrismaClient();
+
+type Fix = {
+  slug: string;
+  name?: string;
+  price?: number;
+  stockStatus?: "con_hang" | "het_hang" | "sap_ve";
+  /** null = xoá tùy chọn cấu hình (khi chỉ còn 1 bản trong kho). */
+  options?: null;
+  fields?: Partial<Record<"cpu" | "ram" | "storage" | "gpu" | "screen" | "resolution" | "capacity", string>>;
+  replace?: [RegExp, string][];
+};
+
+const OUT = (slug: string): Fix => ({ slug, stockStatus: "het_hang" });
+
+const BATCHES: { id: string; fixes: Fix[] }[] = [
+  {
+    id: "2026-12-10",
+    fixes: [
+      // ---- Kho đã bán hết -> Hết hàng
+      ...[
+        "acer-nitro-5-tiger-2022-core-i5-12500h-16gb-512gb-rtx-3050-4gb-156-fhd-144hz",
+        "lenovo-v14-g4-iru-core-i5-1335u-ram-16gb-ssd-512gb-14-inch-fhd",
+        "dell-inspiron-5330-core-i7-1360p-ram-16gb-ssd-512gb-133-qhd",
+        "lenovo-thinkpad-x1-yoga-gen-7-core-i5-1250p",
+        "asus-tuf-gaming-fx517ze-core-i7-12650h-ram-16gb-ssd-512gb-rtx-3050ti-156-fhd-144hz",
+        "hp-victus-16-ryzen-5-6600h-ram-8gb-ssd-512gb-rtx-3050-4gb-16-fhd-144hz",
+        "acer-nitro-5-an515-57-core-i5-11400h-16gb-512gb-rtx-3050-156-fhd-ips-144hz",
+        "acer-nitro-5-tiger-an515-58-i7-12700h-ram-16gb-ssd-512gb-rtx-3050-fhd-144hz",
+        "msi-katana-15-b13vfk-core-i7-13620h-16gb-1tb-rtx-4060",
+        "msi-pulse-gl76-11uek-core-i7-11800h",
+        "lenovo-legion-5-r7000-ryzen-7-8745h-ram-16gb-ssd-512gb",
+        "lenovo-legion-5-r7000p-ryzen-7-5800h",
+        "dell-inspiron-5310-core-i5-11320h-ram-16gb-ssd-512gb-13-inch-25k",
+        "dell-inspiron-16-7620-2-in-1-core-i7-1260p-ram-16gb-ssd-512gb-mx550-16-inch-oled-cam-ung",
+        "dell-inspiron-7435-2-in-1-ryzen-7-7530u",
+        "dell-inspiron-7445-2-in-1-ryzen-5-8640hs",
+        "dell-latitude-3540-core-i5-1335u-ram-16gb-ssd-256gb-156-inch-fhd",
+        "latitude-7440-core-i7-1365u-ram-32gb-ssd-1t-gb-14in-fhd-ips",
+        "dell-precision-5570-core-i9-12900h-ram-16gb-ssd-512gb-nvidia-rtx-a2000-8gb-156-inch-uhd-4k-touch",
+        "dell-precision-7770-core-i7-12850hx-ram-32gb-ssd-1tb-rtx-a1000-fhd",
+        "dell-xps-15-9500-ram-8gb-ssd-256gb-fhd",
+        "dell-xps-15-9520-core-i7-12700h",
+        "dell-xps-17-9710-core-i7-11800h-ram-24gb-ssd-1tb-rtx-3050-17-inch-fhd",
+        "dell-xps-13-9310-core-i7-1185g7-ram-16gb-ssd-512gb-134-4k-uhd-oled-touch",
+        "dell-xps-13-9360-core-i5-8250u-ram-8gb-ssd-256gb-133-inch-fhd",
+        "dell-xps-9300-core-i7-1065g7",
+        "dell-xps-13-plus-9320-core-i7-1260p-ram-32gb-ssd-1tb",
+        "lenovo-thinkpad-x1-carbon-gen-10-core-i7-1265u",
+        "thinkpad-x1-yoga-gen-6-core-i7-1185g7",
+        "lenovo-thinkpad-x1-yoga-gen-5-core-i7-10610u",
+        "lenovo-thinkpad-p15-gen-2-core-i5-1165g7-ram-16gb-ssd-512gb-t500-156-inch-fhd",
+      ].map(OUT),
+
+      // ---- Có hàng / đổi cấu hình / đổi giá
+      {
+        slug: "dell-xps-15-7590-core-i7-9750h",
+        name: "Dell XPS 15 7590 Core i9-9980HK RAM 16GB SSD 512GB GTX 1650 15.6 inch 4K Touch",
+        price: 14_490_000,
+        stockStatus: "con_hang",
+        options: null,
+        fields: { cpu: "Intel Core i9-9980HK", resolution: "4K UHD (3840x2160) cảm ứng" },
+        replace: [
+          [/(Core\s+)?i7\s*-?\s*9[78]50H/gi, "Core i9-9980HK"],
+          [/Full\s*HD|FHD/g, "4K cảm ứng"],
+        ],
+      },
+      {
+        slug: "dell-xps-9510-core-i7-11800h-ram-16gb-ssd-512b-rtx-3050-156-fhd",
+        name: "Dell XPS 9510 Core i7 - 11800H Ram 16GB SSD 512GB RTX 3050Ti 15.6'' FHD+",
+        price: 20_490_000,
+        stockStatus: "con_hang",
+        options: null,
+        fields: { gpu: "NVIDIA GeForce RTX 3050Ti 4GB" },
+        replace: [
+          [/512B\b/g, "512GB"],
+          [/RTX\s*3050(?!\s*Ti)/gi, "RTX 3050Ti"],
+        ],
+      },
+      {
+        slug: "dell-xps-13-plus-9320-core-i7-1260p-ram-16gb-ssd-256gb-134-inch-fhd-touch",
+        name: "Dell XPS 13 Plus 9320 Core i7-1260P RAM 16GB SSD 512GB 13.4 inch FHD+ Touch",
+        price: 22_790_000,
+        stockStatus: "con_hang",
+        options: null,
+        fields: { storage: "512GB SSD NVMe" },
+        replace: [[/256\s*GB/gi, "512GB"]],
+      },
+      {
+        slug: "lenovo-loq-15iax9-core-i5-12450h-12gb-512gb-rtx-3050-6gb",
+        price: 18_490_000,
+        stockStatus: "con_hang",
+      },
+      {
+        slug: "hp-victus-16-core-i5-11400h-ram-16gb-ssd-512gb-rtx-3050-16inch-fhd-144hz",
+        name: "HP Victus 16 Core i5-11400H RAM 16GB SSD 512GB GTX 1650 16inch FHD 144Hz",
+        price: 12_790_000,
+        stockStatus: "con_hang",
+        options: null,
+        fields: { gpu: "NVIDIA GeForce GTX 1650 4GB" },
+        replace: [[/(NVIDIA\s+)?(GeForce\s+)?RTX\s*3050\s*Ti/gi, "GTX 1650"]],
+      },
+      {
+        slug: "lenovo-thinkpad-t14-gen-3-core-i7-1260p-ram-16gb-512gb-14-fhd",
+        name: "Lenovo Thinkpad T14 Gen 3 Core i7-1265U RAM 16GB 512GB 14'' FHD",
+        price: 16_490_000,
+        stockStatus: "con_hang",
+        options: null,
+        fields: { cpu: "Intel Core i7-1265U" },
+        replace: [[/i7\s*-?\s*1260P/gi, "i7-1265U"]],
+      },
+      {
+        slug: "dell-inspiron-3530-core-i5-1335u-16gb-512gb-ssd-156-fhd",
+        name: "Dell Inspiron 3530 Core i7-1355U 16GB 512GB SSD 15.6'' FHD",
+        price: 16_490_000,
+        stockStatus: "con_hang",
+        options: null,
+        fields: { cpu: "Intel Core i7-1355U" },
+        replace: [[/i5\s*-?\s*1335U/gi, "i7-1355U"]],
+      },
+      {
+        slug: "dell-vostro-5390-core-i5-8565u",
+        name: "Dell Vostro 5390 Core i7-8565U RAM 8GB 256GB MX250 FHD",
+        fields: { cpu: "Intel Core i7-8565U" },
+        replace: [[/i5\s*-?\s*8565U/gi, "i7-8565U"]],
+      },
+      {
+        slug: "dell-precision-5540-core-i7-9850h-ram-16gb-ssd-256gb-t1000-full-hd",
+        price: 13_490_000,
+      },
+      {
+        // Kho không còn P14s; máy còn là T14s Gen 2 i7-1165G7 16/512 màn 4K.
+        slug: "lenovo-thinkpad-p14s-gen-2-core-i7-1165g7-ram-16gb-ssd-512gb-quadro-t500-14-inch-fhd",
+        name: "Lenovo ThinkPad T14s Gen 2 Core i7-1165G7 RAM 16GB SSD 512GB 14 inch 4K",
+        price: 12_490_000,
+        stockStatus: "con_hang",
+        options: null,
+        fields: { gpu: "Intel Iris Xe Graphics", resolution: "4K UHD (3840x2160)" },
+        replace: [
+          [/P14s/gi, "T14s"],
+          [/(NVIDIA\s+)?(Quadro\s+)?T500(\s*4GB)?/gi, "Intel Iris Xe"],
+          [/Full\s*HD|FHD/g, "4K"],
+        ],
+      },
+      {
+        slug: "dell-precision-7550-core-i9-10885h",
+        name: "Dell Precision 7550 Core i9-10885H RAM 16GB SSD 512GB Quadro T2000 15.6 inch FHD Touch",
+        price: 18_990_000,
+        stockStatus: "con_hang",
+        options: null,
+        fields: { ram: "16GB DDR4", gpu: "NVIDIA Quadro T2000 4GB" },
+        replace: [
+          [/32\s*GB/gi, "16GB"],
+          [/(NVIDIA\s+)?(Quadro\s+)?RTX\s*5000(\s*16GB)?/gi, "Quadro T2000"],
+        ],
+      },
+      {
+        slug: "lenovo-loq-2023-15irh8-i5-13420h-16gb-512gb-rtx-2050-fhd-144hz",
+        name: "Lenovo LOQ 15IRH8 Core i5-13420H 16GB 512GB RTX 4050 6GB FHD 144Hz",
+        price: 21_490_000,
+        stockStatus: "con_hang",
+        options: null,
+        fields: { gpu: "NVIDIA GeForce RTX 4050 6GB" },
+        replace: [[/RTX\s*2050(\s*4GB)?/gi, "RTX 4050 6GB"]],
+      },
+    ],
+  },
+];
+
+const TEXT_FIELDS = [
+  "cpu", "ram", "storage", "gpu", "screen", "resolution", "capacity",
+  "metaTitle", "metaDescription", "metaKeywords",
+] as const;
+
+function rep(s: string, rules: [RegExp, string][]): string {
+  return rules.reduce((t, [re, to]) => t.replace(re, to), s);
+}
+
+async function main() {
+  for (const batch of BATCHES) {
+    const lockKey = `stock-fix:${batch.id}`;
+    if (await prisma.setting.findUnique({ where: { key: lockKey } })) {
+      console.log(`Đợt ${batch.id}: đã chạy trước đó, bỏ qua.`);
+      continue;
+    }
+    const slugs = batch.fixes.map((f) => f.slug);
+    const before = await prisma.product.findMany({ where: { slug: { in: slugs } } });
+    await prisma.setting.upsert({
+      where: { key: `stock-fix-backup:${batch.id}` },
+      create: { key: `stock-fix-backup:${batch.id}`, value: JSON.stringify(before) },
+      update: { value: JSON.stringify(before) },
+    });
+
+    let done = 0;
+    for (const f of batch.fixes) {
+      const p = before.find((x) => x.slug === f.slug);
+      if (!p) {
+        console.log(`  Không thấy SP: ${f.slug}`);
+        continue;
+      }
+      const data: Prisma.ProductUpdateInput = {};
+      const rules = f.replace ?? [];
+      if (rules.length) {
+        for (const k of TEXT_FIELDS) {
+          const v = p[k];
+          if (typeof v === "string") {
+            const n = rep(v, rules);
+            if (n !== v) data[k] = n;
+          }
+        }
+        if (p.description != null) {
+          const old = JSON.stringify(p.description);
+          // Thay trong chuỗi JSON: các mẫu chỉ khớp chữ, không đụng ký tự JSON.
+          const n = rep(old, rules);
+          if (n !== old) data.description = JSON.parse(n);
+        }
+      }
+      if (f.fields) Object.assign(data, f.fields);
+      if (f.name) data.name = f.name;
+      if (f.price != null) data.price = f.price;
+      if (f.stockStatus) data.stockStatus = f.stockStatus;
+      if (f.options === null) data.options = Prisma.DbNull;
+      await prisma.product.update({ where: { id: p.id }, data });
+      done++;
+      console.log(`  Sửa: ${f.name ?? p.name} -> ${Object.keys(data).join(", ")}`);
+    }
+    await prisma.setting.create({ data: { key: lockKey, value: new Date().toISOString() } });
+    console.log(`Đợt ${batch.id}: đã sửa ${done}/${batch.fixes.length} sản phẩm.`);
+  }
+}
+
+main()
+  .catch((e) => {
+    console.error("stock-fixes lỗi:", e);
+    process.exitCode = 0; // không chặn deploy
+  })
+  .finally(() => prisma.$disconnect());

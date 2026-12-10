@@ -18,6 +18,7 @@
     "db:normalize-categories": "tsx prisma/normalize-categories.ts",
     "db:products-no-image": "tsx prisma/products-no-image.ts",
     "db:sync-product-articles": "tsx prisma/sync-product-articles.ts",
+    "db:stock-fixes": "tsx prisma/stock-fixes.ts",
     "db:strip-spec-tables": "tsx prisma/strip-spec-tables.ts"
   },
   "prisma": {
