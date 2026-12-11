@@ -18,7 +18,7 @@ type Fix = {
   price?: number;
   stockStatus?: "con_hang" | "het_hang" | "sap_ve";
   /** null = xoá tùy chọn cấu hình (khi chỉ còn 1 bản trong kho). */
-  options?: null;
+  options?: null | { label: string; price: number }[];
   fields?: Partial<Record<"cpu" | "ram" | "storage" | "gpu" | "screen" | "resolution" | "capacity", string>>;
   replace?: [RegExp, string][];
 };
@@ -177,6 +177,19 @@ const BATCHES: { id: string; fixes: Fix[] }[] = [
       },
     ],
   },
+  {
+    id: "2026-12-11",
+    fixes: [
+      {
+        // Kho nhập thêm 1 máy XPS 7590 i7-9750H FHD (12tr5) -> thêm tùy chọn.
+        slug: "dell-xps-15-7590-core-i7-9750h",
+        options: [
+          { label: "i9-9980HK - 4K Touch", price: 14_490_000 },
+          { label: "i7-9750H - FHD", price: 12_490_000 },
+        ],
+      },
+    ],
+  },
 ];
 
 const TEXT_FIELDS = [
@@ -232,6 +245,7 @@ async function main() {
       if (f.price != null) data.price = f.price;
       if (f.stockStatus) data.stockStatus = f.stockStatus;
       if (f.options === null) data.options = Prisma.DbNull;
+      else if (f.options) data.options = f.options;
       await prisma.product.update({ where: { id: p.id }, data });
       done++;
       console.log(`  Sửa: ${f.name ?? p.name} -> ${Object.keys(data).join(", ")}`);
