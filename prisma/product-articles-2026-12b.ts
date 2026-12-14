@@ -1,4 +1,4 @@
-// Bài viết cho các máy anh/chị vừa thêm lên web ngày 14/12/2026 (đã đối chiếu cấu hình với kho 13/12).
+// Bài viết cho 15 máy anh/chị vừa thêm lên web ngày 14/12/2026 (đã đối chiếu cấu hình với kho 13/12).
 // Cùng khuôn với product-articles-2026-12.ts. sync-product-articles chỉ điền khi trang còn trống bài.
 import type { ProductArticle } from "./product-articles";
 import { a, home, B, build, type Draft } from "./product-articles-2026-12";
@@ -19,7 +19,16 @@ const S = {
   t14g2: "/lenovo-thinkpad-t14-gen-2-core-i7-1165g7-ram-8gb-ssd-512gb-14-inch-fhd",
   zbook14u: "/hp-zbook-14u-g5-core-i7-8850u-ram-8gb-ssd-256gb-14-inch-fhd",
   tb13s: "/lenovo-thinkbook-13s-g2-core-i5-1135g7-ram-8gb-ssd-256gb-133-inch-fhd",
+  m5760: "/dell-precision-5760-core-i9-11950h-ram-32gb-ssd-1tb-rtx-a3000-17-inch-fhd",
+  x1e4i7: "/lenovo-thinkpad-x1-extreme-gen-4-core-i7-11850h-ram-24gb-ssd-1tb-rtx-3050ti-16-inch-25k",
+  bravo15: "/msi-bravo-15-ryzen-5-4600h-ram-16gb-ssd-512gb-rx-5500m",
   // máy liên quan đang có trên web
+  x1e4i9: "/lenovo-thinkpad-x1-extreme-gen-4-core-i9-11950h",
+  m7760: "/dell-precision-7760-core-i7-11850h",
+  m5560i9: "/dell-precision-5560-core-i9-11950h-16gb-1tb-rtx-a2000-4gb-156-4k-touch",
+  zbookS: "/hp-zbook-studio-g8-core-i7-11850h-32gb-1tb-rtx-3070-8gb-4k-120hz",
+  xps17: "/dell-xps-17-9710-core-i7-11800h-ram-24gb-ssd-1tb-rtx-3050-17-inch-fhd",
+  g513ih: "/asus-rog-strix-g15-g513ih-ryzen-7-4800h-8gb-512gb-gtx-1650-156-fhd-144hz",
   m7670: "/dell-precision-7670-core-i7-12850hx-ram-32gb-ssd-512gb",
   m5570: "/dell-precision-5570-core-i7-11850h-ram-16gb-ssd-512gb-rtx-a1000-156-inch-fhd",
   p1g5: "/lenovo-thinkpad-p1-gen-5-core-i7-12800h-16gb-512gb-rtx-a1000-4gb-16-4k",
@@ -314,6 +323,71 @@ const DRAFTS: Draft[] = [
       ["Mua máy tại Chính Nguyễn được bảo hành ra sao?", bh],
     ],
     more: `${B.u10} · ${B.sv}`,
+  },
+  // ───────────── Dell Precision 5760 ─────────────
+  {
+    slug: S.m5760.slice(1), name: "Dell Precision 5760",
+    title: "Dell Precision 5760 i9-11950H 32GB 1TB RTX A3000 Đà Nẵng",
+    desc: "Dell Precision 5760: Core i9-11950H 8 nhân, RAM 32GB, SSD 1TB, card RTX A3000 6GB, màn 17 inch FHD IPS, vỏ nhôm mỏng. Máy trạm 17 inch cũ tại Đà Nẵng, bảo hành 12 tháng.",
+    intro: `<strong>Dell Precision 5760</strong> là ${a("/may-tram", "máy trạm")} 17 inch mỏng nhẹ của dòng ${a("/dell-precision", "Dell Precision")}: Core i9-11950H 8 nhân 16 luồng, RAM 32GB, SSD 1TB, card đồ họa chuyên dụng NVIDIA RTX A3000 6GB và màn 17 inch Full HD IPS. Máy dùng chung thiết kế vỏ nhôm với Dell XPS 17, mạnh như máy trạm mà vẫn gọn gàng. Máy đang có tại Laptop Chính Nguyễn, cửa hàng ${home()} có 4 chi nhánh.`,
+    sections: [
+      ["Core i9-11950H và RAM 32GB", "Core i9-11950H thế hệ 11 có 8 nhân 16 luồng, xung tối đa 5.0 GHz, hỗ trợ vPro. RAM 32GB đủ cho AutoCAD, Revit, SolidWorks, 3ds Max và dựng video cùng lúc nhiều phần mềm; SSD 1TB lưu thoải mái dự án lớn."],
+      ["RTX A3000 6GB: card máy trạm tầm cao", "NVIDIA RTX A3000 là card chuyên nghiệp dòng Ampere, 6GB VRAM, có driver chứng nhận cho phần mềm CAD, BIM và dựng hình. Card hỗ trợ ray tracing, render bằng GPU (V-Ray, Enscape, Lumion) nhanh và ổn định khi chạy lâu."],
+      ["Màn 17 inch, vỏ nhôm mỏng", "Màn 17 inch rộng rãi, nhìn được nhiều bản vẽ và timeline. Thân máy nhôm viền màn hình mỏng nên kích thước gọn gần bằng laptop 15.6 inch, có nhiều cổng Thunderbolt 4."],
+    ],
+    fit: ["Kiến trúc sư, kỹ sư dùng Revit, SolidWorks, Lumion.", "Người dựng hình 3D, render bằng GPU.", "Người cần màn hình lớn mà máy vẫn gọn đẹp."],
+    avoid: `Cùng thiết kế nhưng thiên về giải trí có ${a(S.xps17, "Dell XPS 17 9710")}. Màn 15.6 inch 4K có ${a(S.m5560i9, "Dell Precision 5560 i9-11950H RTX A2000")}; cần máy trạm 17 inch dày, dễ nâng cấp hơn có ${a(S.m7760, "Dell Precision 7760")}. Xem thêm toàn bộ ${a("/may-tram", "máy trạm")}.`,
+    lead: "Dell Precision 5760 đang có tại Laptop Chính Nguyễn. Bạn ghé cửa hàng để chạy thử phần mềm mình hay dùng:",
+    faq: [
+      ["RTX A3000 khác card gaming thế nào?", "RTX A3000 có driver chứng nhận cho phần mềm kỹ thuật, chạy ổn định và chính xác hơn trong CAD/BIM. Card vẫn chơi được game nhưng không tối ưu bằng card GeForce."],
+      ["Máy có nâng cấp được không?", "Precision 5760 có 2 khe RAM và 2 khe SSD M.2, nâng cấp dễ dàng. Kỹ thuật viên Chính Nguyễn hỗ trợ tại cửa hàng."],
+      ["Mua máy tại Chính Nguyễn được bảo hành ra sao?", bh],
+    ],
+    more: `${B.tram} · ${B.render}`,
+  },
+
+  // ───────────── ThinkPad X1 Extreme Gen 4 i7 ─────────────
+  {
+    slug: S.x1e4i7.slice(1), name: "Lenovo ThinkPad X1 Extreme Gen 4 i7",
+    title: "ThinkPad X1 Extreme Gen 4 i7-11850H 24GB 1TB RTX 3050Ti",
+    desc: "Lenovo ThinkPad X1 Extreme Gen 4: Core i7-11850H 8 nhân, RAM 24GB, SSD 1TB, RTX 3050Ti 4GB, màn 16 inch 2.5K 16:10. ThinkPad cao cấp cũ tại Đà Nẵng, bảo hành 12 tháng.",
+    intro: `<strong>Lenovo ThinkPad X1 Extreme Gen 4</strong> là ${tp} cao cấp mạnh nhất dòng X1: Core i7-11850H 8 nhân 16 luồng, RAM 24GB, SSD 1TB, card RTX 3050Ti 4GB và màn 16 inch 2.5K tỉ lệ 16:10. Máy kết hợp độ bền, bàn phím ThinkPad với hiệu năng đủ cho đồ họa và lập trình nặng. Máy đang có tại Laptop Chính Nguyễn, cửa hàng ${home()} có 4 chi nhánh.`,
+    sections: [
+      ["Core i7-11850H, RAM 24GB, SSD 1TB", "Core i7-11850H có 8 nhân 16 luồng, xung tối đa 4.8 GHz, hỗ trợ vPro. RAM 24GB và SSD 1TB cho phép mở nhiều phần mềm nặng cùng lúc, chạy máy ảo, Docker hay dựng video mà không phải lo thiếu dung lượng."],
+      ["RTX 3050Ti 4GB", "Card RTX 3050Ti xử lý tốt Photoshop, Premiere, Lightroom, AutoCAD 2D/3D cơ bản và chơi được nhiều game ở Full HD. Đây là cấu hình cân bằng giữa hiệu năng và thời lượng pin."],
+      ["Màn 16 inch 2.5K, vỏ nhôm và carbon", "Màn 16 inch 2560x1600 tỉ lệ 16:10 sắc nét, rộng rãi. Thân máy làm từ nhôm và sợi carbon, nặng khoảng 1.8 kg, có 2 cổng Thunderbolt 4, USB-A, HDMI và khe thẻ SD."],
+    ],
+    fit: ["Lập trình viên, kỹ sư cần RAM lớn và SSD 1TB.", "Người làm ảnh, video cần màn 2.5K đẹp.", "Doanh nhân muốn ThinkPad cao cấp, mạnh mẽ."],
+    avoid: `Cần card mạnh hơn cho đồ họa 3D, render có ${a(S.x1e4i9, "ThinkPad X1 Extreme Gen 4 i9 RTX 3080")}. Bản máy trạm có card chuyên dụng là ${a(S.p1g5, "ThinkPad P1 Gen 5 RTX A1000")}; ở hãng khác có ${a(S.zbookS, "HP ZBook Studio G8 RTX 3070")}. Xem thêm toàn bộ ${a("/lenovo-thinkpad", "ThinkPad")}.`,
+    lead: "Lenovo ThinkPad X1 Extreme Gen 4 đang có tại Laptop Chính Nguyễn. Bạn ghé cửa hàng để xem màn 2.5K và gõ thử bàn phím:",
+    faq: [
+      ["X1 Extreme Gen 4 có nâng RAM được không?", "Có. Máy có 2 khe RAM DDR4 và 2 khe SSD M.2, nâng cấp dễ dàng."],
+      ["RTX 3050Ti có làm đồ họa được không?", "Được cho đồ họa 2D, chỉnh ảnh, dựng video Full HD đến 2K. Với render 3D nặng, nên chọn bản RTX 3080."],
+      ["Mua máy tại Chính Nguyễn được bảo hành ra sao?", bh],
+    ],
+    more: `${B.tram} · ${B.i5i7}`,
+  },
+
+  // ───────────── MSI Bravo 15 ─────────────
+  {
+    slug: S.bravo15.slice(1), name: "MSI Bravo 15",
+    title: "MSI Bravo 15 Ryzen 5 4600H RX 5500M 16GB giá rẻ Đà Nẵng",
+    desc: "MSI Bravo 15: Ryzen 5 4600H 6 nhân 12 luồng, RAM 16GB, SSD 512GB, card AMD Radeon RX 5500M 4GB, màn 15.6 inch FHD 120Hz. Laptop gaming giá rẻ tại Đà Nẵng, bảo hành 12 tháng.",
+    intro: `<strong>MSI Bravo 15</strong> là ${gm} giá rẻ của ${a("/msi", "MSI")} dùng nền tảng AMD: Ryzen 5 4600H 6 nhân 12 luồng, RAM 16GB, SSD 512GB, card AMD Radeon RX 5500M 4GB và màn 15.6 inch Full HD 120Hz. Với tầm giá khoảng 11 triệu, đây là lựa chọn tốt cho học sinh, sinh viên muốn vừa học vừa chơi game. Máy đang có tại Laptop Chính Nguyễn, cửa hàng ${home()} có 4 chi nhánh.`,
+    sections: [
+      ["Ryzen 5 4600H và RAM 16GB", "Ryzen 5 4600H có 6 nhân 12 luồng, xung tối đa 4.0 GHz, xử lý tốt học tập, lập trình, chỉnh ảnh. RAM 16GB sẵn giúp chơi game và đa nhiệm mượt, không cần nâng cấp thêm."],
+      ["Card Radeon RX 5500M 4GB", "RX 5500M có hiệu năng ngang GTX 1650 Ti, chơi mượt Liên Minh Huyền Thoại, Valorant, CS2, FC Online ở Full HD; game AAA như GTA V chơi tốt ở thiết lập trung bình."],
+      ["Màn 120Hz, thiết kế gọn", "Màn 15.6 inch 120Hz mượt hơn màn 60Hz thông thường. Thân máy đen nhám, gọn nhẹ hơn nhiều laptop gaming, bàn phím đèn nền đỏ."],
+    ],
+    fit: ["Học sinh, sinh viên cần laptop gaming khoảng 11 triệu.", "Người chơi game eSports là chính.", "Người cần máy RAM 16GB để học đồ họa cơ bản."],
+    avoid: `Cùng tầm giá có ${a(S.g513ih, "Asus ROG Strix G15 G513IH GTX 1650")} màn 144Hz. Muốn card NVIDIA đời mới có ${a(S.loq9e, "Lenovo LOQ 15IAX9E RTX 2050")} hoặc ${a(S.nitroV, "Acer Nitro V 15 RTX 2050")}. Xem thêm toàn bộ ${a("/msi", "laptop MSI")}.`,
+    lead: "MSI Bravo 15 đang có tại Laptop Chính Nguyễn. Bạn ghé cửa hàng để test game trước khi mua:",
+    faq: [
+      ["RX 5500M tương đương card NVIDIA nào?", "RX 5500M có hiệu năng gần GTX 1650 Ti, đủ chơi mượt game eSports và game AAA ở thiết lập trung bình."],
+      ["Máy có nâng cấp được không?", "Có, RAM dạng khe cắm và máy có khe SSD M.2. Kỹ thuật viên Chính Nguyễn hỗ trợ tại cửa hàng."],
+      ["Mua máy tại Chính Nguyễn được bảo hành ra sao?", bh],
+    ],
+    more: `${B.topg} · ${B.sv15}`,
   },
 ];
 
