@@ -19,7 +19,7 @@ type Fix = {
   stockStatus?: "con_hang" | "het_hang" | "sap_ve";
   /** null = xoá tùy chọn cấu hình (khi chỉ còn 1 bản trong kho). */
   options?: null | { label: string; price: number }[];
-  fields?: Partial<Record<"cpu" | "ram" | "storage" | "gpu" | "screen" | "resolution" | "capacity", string>>;
+  fields?: Partial<Record<"cpu" | "ram" | "storage" | "gpu" | "screen" | "resolution" | "capacity" | "color", string>>;
   replace?: [RegExp, string][];
 };
 
@@ -182,6 +182,77 @@ const BATCHES: { id: string; fixes: Fix[] }[] = [
     fixes: [
       {
         // Kho nhập thêm 1 máy XPS 7590 i7-9750H FHD (12tr5) -> thêm tùy chọn.
+        slug: "dell-xps-15-7590-core-i7-9750h",
+        options: [
+          { label: "i9-9980HK - 4K Touch", price: 14_490_000 },
+          { label: "i7-9750H - FHD", price: 12_490_000 },
+        ],
+      },
+    ],
+  },
+  {
+    id: "2026-12-14",
+    fixes: [
+      ...[
+        "dell-xps-9510-core-i7-11800h-ram-16gb-ssd-512b-rtx-3050-156-fhd",
+        "lenovo-loq-2023-15irh8-i5-13420h-16gb-512gb-rtx-2050-fhd-144hz",
+        "lenovo-ideapad-slim-5-15arp1-ryzen-7-7735hs-ram-16gb-ssd-512gb-radeon-680m-15-fhd",
+        // Máy thật là 15IAX9E (i5-12450HX) -> trang 15IAX9E bên dưới.
+        "lenovo-loq-15iax9-core-i5-12450h-12gb-512gb-rtx-3050-6gb",
+      ].map(OUT),
+      {
+        slug: "lenovo-loq-15iax9i-core-i5-12450hx-16gb-512gb-rtx-3050-6gb-156-fhd-144hz",
+        price: 18_490_000,
+        stockStatus: "con_hang",
+      },
+      {
+        // Kho 3 máy, chỉ 1 máy màn 2K5 -> bỏ "2.5K" khỏi tên, ghi WUXGA.
+        slug: "acer-predator-helios-neo-16-core-i5-13500hx-ram-16gb-ssd-512gb-rtx-4050-6gb",
+        name: "Acer Predator Helios Neo 16 Core i5-13500HX RAM 16GB SSD 512GB RTX 4050 6GB 16 inch WUXGA 165Hz",
+        price: 25_490_000,
+        stockStatus: "con_hang",
+        replace: [[/2\.5K|2K5/g, "WUXGA"]],
+      },
+      {
+        slug: "acer-predator-helios-neo-16-core-i9-14900hx-16gb-1tb-rtx-4060-8gb-16-25k-240hz",
+        price: 34_490_000,
+        stockStatus: "con_hang",
+      },
+      {
+        // Bản xám đã bán, còn bản trắng 36tr.
+        slug: "lenovo-legion-5-pro-r9000p-ryzen-9-7945hx-16gb-1tb-4060-25k-240hz",
+        name: "Lenovo Legion Pro 5 R9000P Ryzen 9-7945HX 16GB 1TB RTX 4060 8GB 16inch WQXGA 240Hz (Trắng)",
+        price: 35_990_000,
+        stockStatus: "con_hang",
+        options: null,
+        fields: { color: "Trắng" },
+      },
+      {
+        // Bản 1TB A370M đã bán.
+        slug: "dell-xps-15-9530-core-i7-13700h-ram-16gb-ssd-512gb-156-fhd",
+        options: null,
+      },
+      {
+        // Kho ghi "tạm chưa bán".
+        slug: "asus-rog-strix-g513rm-rtx-3060",
+        stockStatus: "sap_ve",
+      },
+      {
+        slug: "lenovo-thinkpad-t14-gen-3-core-i7-1260p-ram-16gb-512gb-14-fhd",
+        name: "Lenovo Thinkpad T14 Gen 3 Core i7-1260P RAM 16GB 512GB 14'' FHD",
+        price: 16_490_000,
+        stockStatus: "con_hang",
+        fields: { cpu: "Intel Core i7-1260P" },
+        replace: [[/i7\s*-?\s*1265U/gi, "i7-1260P"]],
+        options: [
+          { label: "i7-1260P - 16GB - 512GB", price: 16_490_000 },
+          { label: "i7-1260P - 40GB - 512GB", price: 18_490_000 },
+          { label: "i5-1245U - 16GB - 256GB", price: 12_490_000 },
+          { label: "i5-1245U - 16GB - 512GB", price: 13_490_000 },
+        ],
+      },
+      {
+        // Bỏ ô tùy chọn trùng giá.
         slug: "dell-xps-15-7590-core-i7-9750h",
         options: [
           { label: "i9-9980HK - 4K Touch", price: 14_490_000 },
