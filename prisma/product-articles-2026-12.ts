@@ -3,7 +3,7 @@
 // bài viết tránh khẳng định con số đó.
 import { storeBlock, type ProductArticle } from "./product-articles";
 
-interface Draft {
+export interface Draft {
   slug: string;
   title: string;
   desc: string;
@@ -17,10 +17,10 @@ interface Draft {
   more: string;
 }
 
-const a = (href: string, text: string) => `<a href="${href}">${text}</a>`;
-const home = (text = "laptop Đà Nẵng") => a("/", text);
+export const a = (href: string, text: string) => `<a href="${href}">${text}</a>`;
+export const home = (text = "laptop Đà Nẵng") => a("/", text);
 
-const B = {
+export const B = {
   check: a("/blog/cach-kiem-tra-laptop-cu-truoc-khi-mua-checklist", "Checklist kiểm tra laptop cũ trước khi mua"),
   where: a("/blog/mua-laptop-cu-o-dau-uy-tin-tai-da-nang", "Mua laptop cũ ở đâu uy tín tại Đà Nẵng"),
   i5i7: a("/blog/laptop-van-phong-2026-nen-chon-core-i5-hay-core-i7", "Laptop văn phòng 2026 nên chọn Core i5 hay Core i7"),
@@ -34,7 +34,7 @@ const B = {
   gop: a("/blog/co-nen-mua-laptop-tra-gop-0-tai-da-nang", "Có nên mua laptop trả góp 0% tại Đà Nẵng"),
 };
 
-function build(d: Draft): ProductArticle {
+export function build(d: Draft): ProductArticle {
   return {
     slug: d.slug,
     metaTitle: d.title,

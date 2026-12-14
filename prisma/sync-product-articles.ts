@@ -7,12 +7,14 @@ import {
   META_FIXES,
 } from "./product-articles-2026-11b";
 import { PRODUCT_ARTICLES_2026_12 } from "./product-articles-2026-12";
+import { PRODUCT_ARTICLES_2026_12B } from "./product-articles-2026-12b";
 
 const PRODUCT_ARTICLES = [
   ...BASE_ARTICLES,
   ...PRODUCT_ARTICLES_2026_11,
   ...PRODUCT_ARTICLES_2026_11B,
   ...PRODUCT_ARTICLES_2026_12,
+  ...PRODUCT_ARTICLES_2026_12B,
 ];
 
 // Đưa bài viết mô tả sản phẩm soạn trong code (product-articles.ts) lên DB.
