@@ -84,7 +84,7 @@ function Brand() {
   return (
     <Link
       href="/admin"
-      className="flex h-16 shrink-0 items-center gap-3 bg-gradient-to-r from-[#073B1C] via-green-d to-green px-5 text-white transition hover:brightness-105"
+      className="flex h-14 shrink-0 items-center gap-3 bg-gradient-to-r from-[#073B1C] via-green-d to-green px-5 text-white transition hover:brightness-105"
     >
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 text-[15px] font-black tracking-tight ring-1 ring-white/25">
         CN

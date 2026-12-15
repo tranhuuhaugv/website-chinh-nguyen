@@ -6,7 +6,7 @@ import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { EditIcon, PlusIcon, SearchIcon, TrashIcon } from "@/components/icons";
 import { ProductImage } from "@/components/ProductImage";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, shortCpu, shortSize } from "@/lib/format";
 import type { ProductAccent } from "@/lib/types";
 
 // Quản lý sản phẩm: tìm kiếm + lọc hãng/dòng máy/tình trạng/kho, sửa nhanh
@@ -232,16 +232,16 @@ export function ProductAdminList({
     }`;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       {/* Tiêu đề & nút hành động */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[20px] font-extrabold tracking-[-0.01em] text-ink">
+          <h1 className="text-[19px] font-extrabold tracking-[-0.01em] text-ink">
             Kho sản phẩm ({rows.length})
           </h1>
           <p className="mt-0.5 text-[12.5px] text-muted">
-            Bấm trực tiếp vào <b>Giá bán</b> hoặc <b>Trạng thái kho</b> để sửa
-            nhanh ngay tại bảng — tự lưu tức thì.
+            Bấm trực tiếp vào <b>Giá bán</b> hoặc <b>Kho hàng</b> để sửa nhanh
+            ngay tại bảng — tự lưu tức thì.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -270,7 +270,7 @@ export function ProductAdminList({
       </div>
 
       {/* 5 thẻ lọc nhanh theo trạng thái kho */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
         {[
           { key: "all", label: "Tất cả", count: stockCounts.all, tone: "text-ink" },
           { key: "con_hang", label: "Còn hàng", count: stockCounts.conHang, tone: "text-green-d" },
@@ -287,7 +287,7 @@ export function ProductAdminList({
                 setStock(item.key);
                 setPage(1);
               }}
-              className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-left transition ${
+              className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition ${
                 active
                   ? "border-green bg-green-tint/70 shadow-sm ring-1 ring-green/20"
                   : "border-line bg-white hover:border-green/40"
@@ -296,7 +296,7 @@ export function ProductAdminList({
               <span className="text-[12.5px] font-semibold text-ink-2">
                 {item.label}
               </span>
-              <span className={`text-[18px] font-extrabold tabular-nums ${item.tone}`}>
+              <span className={`text-[17px] font-extrabold tabular-nums ${item.tone}`}>
                 {item.count}
               </span>
             </button>
@@ -305,7 +305,7 @@ export function ProductAdminList({
       </div>
 
       {/* Tìm kiếm + lọc hãng / tình trạng */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-line/90 bg-white p-4 shadow-card">
+      <div className="flex flex-col gap-2.5 rounded-2xl border border-line/90 bg-white p-3.5 shadow-card">
         <div className="relative">
           <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
@@ -377,20 +377,20 @@ export function ProductAdminList({
         )}
       </div>
 
-      {/* Bảng sản phẩm */}
+      {/* Bảng sản phẩm — ép cột tên/cấu hình co gọn để hiện đủ 9 cột không tràn ngang */}
       <div className="overflow-x-auto rounded-2xl border border-line/90 bg-white shadow-card">
-        <table className="w-full min-w-[1040px] text-left text-[13.5px]">
+        <table className="w-full min-w-[920px] table-fixed text-left text-[13px]">
           <thead>
-            <tr className="border-b border-line bg-bg/70 text-[11.5px] uppercase tracking-wider text-muted">
-              <th className="w-16 px-3 py-3 text-center font-bold">STT</th>
-              <th className="w-14 px-2 py-3 font-bold">Hình</th>
-              <th className="px-4 py-3 font-bold">Sản phẩm &amp; Cấu hình</th>
-              <th className="w-40 px-4 py-3 font-bold">Giá bán</th>
-              <th className="w-36 px-3 py-3 font-bold">Kho hàng</th>
-              <th className="px-3 py-3 text-center font-bold">Nổi bật</th>
-              <th className="px-3 py-3 text-center font-bold">Hiển thị</th>
-              <th className="px-3 py-3 text-center font-bold">Lượt xem</th>
-              <th className="px-4 py-3 text-right font-bold">Thao tác</th>
+            <tr className="border-b border-line bg-bg/70 text-[11px] uppercase tracking-wider text-muted">
+              <th className="w-[62px] px-2.5 py-3 text-center font-bold">STT</th>
+              <th className="w-[58px] px-2 py-3 font-bold">Hình</th>
+              <th className="px-3 py-3 font-bold">Sản phẩm &amp; Cấu hình</th>
+              <th className="w-[136px] px-3 py-3 font-bold">Giá bán</th>
+              <th className="w-[122px] px-2.5 py-3 font-bold">Kho hàng</th>
+              <th className="w-[68px] px-2 py-3 text-center font-bold">Nổi bật</th>
+              <th className="w-[68px] px-2 py-3 text-center font-bold">Hiển thị</th>
+              <th className="w-[66px] px-2 py-3 text-center font-bold">Xem</th>
+              <th className="w-[138px] px-3 py-3 text-right font-bold">Thao tác</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -403,7 +403,14 @@ export function ProductAdminList({
             ) : (
               shown.map((p) => {
                 const st = p.stockStatus || "con_hang";
-                const specs = [p.cpu, p.ram, p.storage].filter(Boolean).join(" · ");
+                const cpuShort = shortCpu(p.cpu).split(",")[0].trim();
+                const specs = [
+                  cpuShort,
+                  shortSize(p.ram),
+                  shortSize(p.storage),
+                ]
+                  .filter(Boolean)
+                  .join(" · ");
                 return (
                   <tr
                     key={p.id}
@@ -411,7 +418,7 @@ export function ProductAdminList({
                       p.active ? "" : "bg-[#FAFAFA] opacity-60"
                     }`}
                   >
-                    <td className="px-3 py-3 text-center">
+                    <td className="px-2.5 py-2.5 text-center">
                       <input
                         type="number"
                         defaultValue={p.sort}
@@ -420,17 +427,17 @@ export function ProductAdminList({
                           if (Number.isFinite(v) && v !== p.sort)
                             quick(p.id, { sort: v }, "Đã đổi STT");
                         }}
-                        className="h-8 w-14 rounded-lg border border-line bg-white px-1.5 text-center text-[13px] outline-none focus:border-green"
+                        className="h-8 w-12 rounded-lg border border-line bg-white px-1 text-center text-[12.5px] outline-none focus:border-green"
                       />
                     </td>
-                    <td className="px-2 py-2.5">
-                      <div className="relative h-12 w-12 overflow-hidden rounded-xl border border-line/70 bg-white">
+                    <td className="px-2 py-2">
+                      <div className="relative h-11 w-11 overflow-hidden rounded-xl border border-line/70 bg-white">
                         {p.image ? (
                           <Image
                             src={p.image}
                             alt={p.name}
                             fill
-                            sizes="48px"
+                            sizes="44px"
                             loading="eager"
                             className="object-contain p-0.5"
                           />
@@ -442,17 +449,22 @@ export function ProductAdminList({
                         )}
                       </div>
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="font-semibold text-ink">{p.name}</div>
+                    <td className="px-3 py-2.5">
+                      <div className="truncate font-semibold text-ink" title={p.name}>
+                        {p.name}
+                      </div>
                       {specs && (
-                        <p className="mt-0.5 truncate text-[12px] text-muted">
+                        <p
+                          className="mt-0.5 truncate text-[12px] text-muted"
+                          title={specs}
+                        >
                           {specs}
                         </p>
                       )}
                     </td>
 
                     {/* Sửa giá trực tiếp ngay tại dòng */}
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-2.5">
                       {editingPriceId === p.id ? (
                         <input
                           autoFocus
@@ -463,14 +475,14 @@ export function ProductAdminList({
                             if (e.key === "Enter") commitPrice(p);
                             if (e.key === "Escape") setEditingPriceId(null);
                           }}
-                          className="h-8 w-32 rounded-lg border border-green bg-white px-2 text-[13px] font-bold text-sale outline-none ring-2 ring-green/15"
+                          className="h-8 w-full rounded-lg border border-green bg-white px-2 text-[12.5px] font-bold text-sale outline-none ring-2 ring-green/15"
                         />
                       ) : (
                         <button
                           type="button"
                           onClick={() => startEditPrice(p)}
                           title="Bấm để sửa giá nhanh"
-                          className="group/p inline-flex items-center gap-1 rounded-lg px-2 py-1 font-bold text-sale transition hover:bg-sale/5"
+                          className="group/p inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-1.5 py-1 font-bold text-sale transition hover:bg-sale/5"
                         >
                           <span>{formatPrice(p.price)}</span>
                           <span className="text-[11px] text-muted opacity-0 transition group-hover/p:opacity-100">
@@ -481,7 +493,7 @@ export function ProductAdminList({
                     </td>
 
                     {/* Đổi nhanh trạng thái kho */}
-                    <td className="px-3 py-3">
+                    <td className="px-2.5 py-2.5">
                       <select
                         value={st}
                         aria-label={`Trạng thái kho của ${p.name}`}
@@ -492,7 +504,7 @@ export function ProductAdminList({
                             "Đã đổi trạng thái kho",
                           )
                         }
-                        className={`h-8 cursor-pointer rounded-full border px-2.5 text-[12px] font-semibold outline-none transition ${
+                        className={`h-8 w-full cursor-pointer rounded-full border px-2 text-[11.5px] font-semibold outline-none transition ${
                           STOCK_STYLE[st] ?? STOCK_STYLE.con_hang
                         }`}
                       >
@@ -508,7 +520,7 @@ export function ProductAdminList({
                       </select>
                     </td>
 
-                    <td className="px-3 py-3 text-center">
+                    <td className="px-2 py-2.5 text-center">
                       <input
                         type="checkbox"
                         checked={p.isFeatured}
@@ -520,10 +532,10 @@ export function ProductAdminList({
                           )
                         }
                         aria-label="Nổi bật"
-                        className="h-[18px] w-[18px] cursor-pointer accent-green"
+                        className="h-[17px] w-[17px] cursor-pointer accent-green"
                       />
                     </td>
-                    <td className="px-3 py-3 text-center">
+                    <td className="px-2 py-2.5 text-center">
                       <input
                         type="checkbox"
                         checked={p.active}
@@ -535,22 +547,22 @@ export function ProductAdminList({
                           )
                         }
                         aria-label="Hiển thị"
-                        className="h-[18px] w-[18px] cursor-pointer accent-green"
+                        className="h-[17px] w-[17px] cursor-pointer accent-green"
                       />
                     </td>
-                    <td className="px-3 py-3 text-center tabular-nums text-ink-2">
+                    <td className="px-2 py-2.5 text-center tabular-nums text-ink-2">
                       {p.views.toLocaleString("vi-VN")}
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center justify-end gap-1.5">
+                    <td className="px-3 py-2.5">
+                      <div className="flex items-center justify-end gap-1">
                         <Link
                           href={`/${p.slug}`}
                           target="_blank"
                           rel="noreferrer"
                           title="Xem trang sản phẩm"
-                          className="flex h-8 items-center rounded-lg border border-line bg-white px-2.5 text-[12px] font-medium text-ink-2 transition hover:border-green hover:text-green-d"
+                          className="flex h-8 items-center rounded-lg border border-line bg-white px-2 text-[11.5px] font-medium text-ink-2 transition hover:border-green hover:text-green-d"
                         >
-                          Xem ↗
+                          Xem
                         </Link>
                         <Link
                           href={`/admin/san-pham/${p.id}?back=${encodeURIComponent(listUrl)}`}
@@ -558,7 +570,7 @@ export function ProductAdminList({
                           aria-label="Sửa"
                           className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-white text-ink-2 transition hover:border-green hover:text-green-d"
                         >
-                          <EditIcon className="h-4 w-4" />
+                          <EditIcon className="h-3.5 w-3.5" />
                         </Link>
                         <button
                           type="button"
@@ -567,7 +579,7 @@ export function ProductAdminList({
                           onClick={() => remove(p)}
                           className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-white text-ink-2 transition hover:border-sale hover:text-sale disabled:opacity-40"
                         >
-                          <TrashIcon className="h-4 w-4" />
+                          <TrashIcon className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     </td>
