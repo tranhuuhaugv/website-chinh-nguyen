@@ -261,6 +261,51 @@ const BATCHES: { id: string; fixes: Fix[] }[] = [
       },
     ],
   },
+  {
+    // Kho 15/12/2026 (gồm cả thay đổi chiều 14/12).
+    id: "2026-12-15",
+    fixes: [
+      // E7450 Ultra 7 đã xóa khỏi kho.
+      OUT("dell-latitude-7450-ultra-7-155u-ram-16gb-ssd-512gb-14-inch-fhd-ips"),
+      {
+        slug: "lenovo-thinkpad-x1-extreme-gen-4-core-i7-11850h-ram-24gb-ssd-1tb-rtx-3050ti-16-inch-25k",
+        name: "Lenovo ThinkPad X1 Extreme Gen 4 Core i7 - 11850H RAM 16GB SSD 1TB RTX 3050Ti 16 inch 2.5K",
+        fields: { ram: "16GB" },
+        replace: [[/24\s?GB/g, "16GB"]],
+      },
+      {
+        slug: "dell-precision-5570-core-i7-11850h-ram-16gb-ssd-512gb-rtx-a1000-156-inch-fhd",
+        name: "Dell Precision 5570 Core i7-12800H RAM 16GB SSD 512GB RTX A1000 15.6 inch FHD+",
+        fields: { cpu: "Intel Core i7-12800H" },
+        replace: [
+          [/i7\s*-?\s*11850H(\s*Processor)?\s*2\.5\s*Ghz/gi, "i7-12800H Processor 2.4GHz"],
+          [/i7\s*-?\s*11850H/gi, "i7-12800H"],
+        ],
+      },
+      { slug: "msi-bravo-15-ryzen-5-4600h-ram-16gb-ssd-512gb-rx-5500m", price: 10_490_000 },
+      {
+        slug: "lenovo-thinkpad-t14s-gen-3-core-i7-1260p-ram-16gb-ssd-512gb-14-inch-fhd",
+        price: 17_490_000,
+        fields: { color: "Xám" },
+      },
+      {
+        // Bản 40GB đã bán.
+        slug: "lenovo-thinkpad-t14-gen-3-core-i7-1260p-ram-16gb-512gb-14-fhd",
+        options: [
+          { label: "i7-1260P - 16GB - 512GB", price: 16_490_000 },
+          { label: "i5-1245U - 16GB - 256GB", price: 12_490_000 },
+          { label: "i5-1245U - 16GB - 512GB", price: 13_490_000 },
+        ],
+      },
+      {
+        // Kho: máy cảm ứng, vỏ nhôm xám.
+        slug: "lenovo-thinkpad-t14-gen-4-core-i7-1355u",
+        name: "Lenovo Thinkpad T14 Gen 4 Core i7-1355U 16GB 512GB 14inch FHD+ Cảm ứng",
+        fields: { color: "Xám" },
+        replace: [[/non-?\s?touch/gi, "Touch"]],
+      },
+    ],
+  },
 ];
 
 const TEXT_FIELDS = [
