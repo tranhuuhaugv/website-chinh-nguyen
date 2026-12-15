@@ -691,7 +691,7 @@ const MOCK_SERIES: { slug: string; name: string }[] = [
 ];
 
 /** Danh sách dòng máy (Category group="dong-may") cho dropdown form SP + điều hướng. */
-export async function getSeriesCategories(): Promise<
+async function getSeriesCategoriesRaw(): Promise<
   { slug: string; name: string }[]
 > {
   if (NO_DB) return MOCK_SERIES;
@@ -702,6 +702,12 @@ export async function getSeriesCategories(): Promise<
   });
   return rows.map((r) => ({ slug: r.slug, name: r.name }));
 }
+
+export const getSeriesCategories = unstable_cache(
+  getSeriesCategoriesRaw,
+  ["series-categories"],
+  { revalidate: 60, tags: ["site-data"] },
+);
 
 /**
  * Dropdown GỘP "Hãng / Dòng máy" cho form sản phẩm (1 ô thay vì 2). Mỗi option
@@ -871,6 +877,109 @@ export async function getAllPostSlugs(): Promise<string[]> {
 }
 
 /**
+ * Tóm tắt bài viết (KHÔNG lấy cột `content` HTML và KHÔNG chạy JSDOM/DOMPurify)
+ * + cache 60s -> dùng cho danh sách thẻ BlogCard & gợi ý bài ở trang sản phẩm
+ * để không làm nặng RAM / DB lúc `next build` trên VPS 2GB.
+ */
+const loadBlogPostSummaries = unstable_cache(
+  async (): Promise<BlogPost[]> => {
+    if (NO_DB) return sortPostsNewest(BLOG_POSTS);
+    const rows = await prisma.blogPost.findMany({
+      orderBy: { createdAt: "desc" },
+      select: {
+        slug: true,
+        title: true,
+        tag: true,
+        excerpt: true,
+        readMinutes: true,
+        accent: true,
+        image: true,
+        date: true,
+      },
+    });
+    return rows.map((b) => ({
+      slug: b.slug,
+      title: b.title,
+      tag: b.tag,
+      excerpt: b.excerpt,
+      image: b.image ?? undefined,
+      content: "",
+      readMinutes: b.readMinutes,
+      accent: b.accent as BlogAccent,
+      date: b.date,
+    }));
+  },
+  ["blog-post-summaries"],
+  { revalidate: 60, tags: ["site-data"] },
+);
+
+/**
+ * Danh sách nhẹ các sản phẩm đang còn hàng (chỉ lấy trường cần cho ProductCard)
+ * + cache 60s -> dùng cho khối gợi ý laptop ở cuối bài blog.
+ */
+const loadSuggestProductPool = unstable_cache(
+  async (): Promise<Product[]> => {
+    if (NO_DB) return MOCK_PRODUCTS;
+    const rows = await prisma.product.findMany({
+      where: { active: true, stockStatus: "con_hang" },
+      orderBy: [{ isFeatured: "desc" }, { sort: "asc" }],
+      take: 120,
+      select: {
+        id: true,
+        slug: true,
+        name: true,
+        price: true,
+        oldPrice: true,
+        cpu: true,
+        ram: true,
+        storage: true,
+        gpu: true,
+        screen: true,
+        rating: true,
+        reviewCount: true,
+        badge: true,
+        isNew: true,
+        isFeatured: true,
+        accent: true,
+        images: true,
+        series: true,
+        condition: true,
+        stockStatus: true,
+        needs: true,
+        brand: { select: { name: true } },
+      },
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      slug: r.slug,
+      name: r.name,
+      brand: r.brand.name as Brand,
+      price: r.price,
+      oldPrice: r.oldPrice ?? undefined,
+      cpu: r.cpu,
+      ram: r.ram,
+      storage: r.storage,
+      gpu: r.gpu ?? undefined,
+      screen: r.screen ?? undefined,
+      rating: r.rating,
+      reviewCount: r.reviewCount,
+      badge: r.badge ?? undefined,
+      isNew: r.isNew,
+      isFeatured: r.isFeatured,
+      active: true,
+      accent: r.accent as ProductAccent,
+      images: r.images ?? [],
+      series: r.series ?? undefined,
+      condition: (r.condition as ProductCondition) ?? "used",
+      stockStatus: r.stockStatus ?? "con_hang",
+      needs: r.needs ?? [],
+    }));
+  },
+  ["suggest-product-pool"],
+  { revalidate: 60, tags: ["products", "site-data"] },
+);
+
+/**
  * Gợi ý sản phẩm đang còn hàng khớp chủ đề bài Blog (Internal Linking Blog -> Sản phẩm).
  * Chấm điểm theo hãng, dòng máy, nhu cầu (gaming/đồ họa/văn phòng) và tình trạng cũ/mới.
  */
@@ -878,9 +987,8 @@ export async function getSuggestedProductsForPost(
   post: Pick<BlogPost, "title" | "tag" | "excerpt">,
   limit = 4,
 ): Promise<Product[]> {
-  const all = await getAllProducts();
-  const inStock = all.filter((p) => (p.stockStatus ?? "con_hang") === "con_hang");
-  const pool = inStock.length ? inStock : all;
+  const pool = await loadSuggestProductPool();
+  if (!pool.length) return [];
   const hay = normalizeText(`${post.title} ${post.tag} ${post.excerpt}`);
 
   const scored = pool.map((p, idx) => {
@@ -922,12 +1030,13 @@ export async function getSuggestedProductsForPost(
 
 /**
  * Gợi ý bài viết tư vấn liên quan cho trang chi tiết sản phẩm (Internal Linking Sản phẩm -> Blog).
+ * Dùng loadBlogPostSummaries (đã cache + không đọc content HTML + không chạy JSDOM).
  */
 export async function getRelatedPostsForProduct(
   product: Pick<Product, "brand" | "series" | "needs" | "condition">,
   limit = 3,
 ): Promise<BlogPost[]> {
-  const posts = await getBlogPosts();
+  const posts = await loadBlogPostSummaries();
   if (!posts.length) return [];
   const brand = normalizeText(product.brand);
   const seriesParts = product.series

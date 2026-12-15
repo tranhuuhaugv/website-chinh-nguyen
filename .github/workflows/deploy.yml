@@ -56,6 +56,8 @@ jobs:
             npm run db:fill-discounts
             # Dọn nhóm danh mục (gộp nhóm trùng; PC/Màn hình xếp cùng nhóm hãng).
             npm run db:normalize-categories
+            # Nạp sẵn bài viết SEO + FAQ cho 12 danh mục trọng điểm (chỉ điền ô trống, không đè bài admin).
+            npm run db:seed-category-seo
             rm -rf .next
             npm run build
             pm2 restart chinhnguyen

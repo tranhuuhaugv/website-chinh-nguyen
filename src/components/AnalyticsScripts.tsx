@@ -16,11 +16,18 @@ function cleanId(raw: string | null | undefined, re: RegExp): string | null {
 }
 
 export async function AnalyticsScripts() {
-  const [ga4Raw, gtmRaw, pixelRaw] = await Promise.all([
-    getSetting("ga4Id"),
-    getSetting("gtmId"),
-    getSetting("fbPixelId"),
-  ]);
+  let ga4Raw: string | null = null;
+  let gtmRaw: string | null = null;
+  let pixelRaw: string | null = null;
+  try {
+    [ga4Raw, gtmRaw, pixelRaw] = await Promise.all([
+      getSetting("ga4Id"),
+      getSetting("gtmId"),
+      getSetting("fbPixelId"),
+    ]);
+  } catch {
+    // Không bao giờ làm gãy render trang nếu đọc setting lỗi lúc build
+  }
 
   const ga4Id = cleanId(ga4Raw || process.env.NEXT_PUBLIC_GA4_ID, GA4_RE);
   const gtmId = cleanId(gtmRaw || process.env.NEXT_PUBLIC_GTM_ID, GTM_RE);
