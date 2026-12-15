@@ -289,8 +289,9 @@ const BATCHES: { id: string; fixes: Fix[] }[] = [
         fields: { color: "Xám" },
       },
       {
-        // Bản 40GB đã bán.
+        // Bản 40GB đã bán; bỏ ô "Core i7-1260P" trùng; ô Dung lượng ghi nhầm tên CPU.
         slug: "lenovo-thinkpad-t14-gen-3-core-i7-1260p-ram-16gb-512gb-14-fhd",
+        fields: { capacity: "512GB" },
         options: [
           { label: "i7-1260P - 16GB - 512GB", price: 16_490_000 },
           { label: "i5-1245U - 16GB - 256GB", price: 12_490_000 },
