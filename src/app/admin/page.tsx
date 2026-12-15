@@ -7,8 +7,6 @@ import {
   BoxIcon,
   CartIcon,
   FileTextIcon,
-  LayoutIcon,
-  StarIcon,
   TrendUpIcon,
   UsersIcon,
 } from "@/components/icons";
@@ -24,38 +22,53 @@ export const dynamic = "force-dynamic";
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 
-// Thẻ số liệu: nền trắng sạch, icon trong ô màu dịu — dễ đọc, không rối mắt.
+// Thẻ KPI bấm vào được — nâng nhẹ khi rê chuột, có màu icon dịu sang trọng.
 function StatCard({
+  href,
   label,
   value,
+  sub,
   icon: Icon,
   tone,
 }: {
+  href: string;
   label: string;
-  value: number;
+  value: string;
+  sub?: string;
   icon: Icon;
   tone: string;
 }) {
   return (
-    <div className="flex items-center gap-3.5 rounded-2xl border border-line bg-white p-4 shadow-card">
+    <Link
+      href={href}
+      className="group flex items-center gap-3.5 rounded-2xl border border-line/90 bg-white p-4 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-green/45 hover:shadow-md"
+    >
       <span
-        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${tone}`}
+        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition group-hover:scale-105 ${tone}`}
       >
         <Icon className="h-5 w-5" />
       </span>
-      <div className="min-w-0">
-        <p className="truncate text-[12.5px] font-medium text-muted">{label}</p>
-        <p className="mt-0.5 text-[22px] font-extrabold leading-none text-ink">
-          {value.toLocaleString("vi-VN")}
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[12px] font-medium text-muted">{label}</p>
+        <p className="mt-0.5 truncate text-[21px] font-extrabold leading-tight text-ink">
+          {value}
         </p>
+        {sub && (
+          <p className="mt-0.5 truncate text-[11.5px] font-medium text-green-d">
+            {sub}
+          </p>
+        )}
       </div>
-    </div>
+      <span className="text-[14px] text-muted/50 transition group-hover:translate-x-0.5 group-hover:text-green-d">
+        →
+      </span>
+    </Link>
   );
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="mb-3 text-[13px] font-bold uppercase tracking-[0.08em] text-muted">
+    <h2 className="mb-3 text-[12px] font-bold uppercase tracking-[0.1em] text-muted">
       {children}
     </h2>
   );
@@ -63,8 +76,9 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 
 const QUICK = [
   { href: "/admin/san-pham/them", label: "Thêm sản phẩm", icon: BoxIcon },
+  { href: "/admin/san-pham/noi-bat", label: "Sắp xếp nổi bật", icon: TrendUpIcon },
+  { href: "/admin/seo", label: "Kiểm tra SEO", icon: TrendUpIcon },
   { href: "/admin/blog/them", label: "Viết bài blog", icon: FileTextIcon },
-  { href: "/admin/trang-tinh/them", label: "Thêm trang", icon: LayoutIcon },
   { href: "/admin/don-hang", label: "Xem đơn hàng", icon: CartIcon },
 ];
 
@@ -113,40 +127,91 @@ export default async function AdminDashboard({
   const monthTotal = daily.reduce((a, b) => a + b, 0);
 
   const business = [
-    { label: "Tổng đơn hàng", value: counts.orders, icon: CartIcon, tone: "bg-[#F1E8FB] text-[#7C3AED]" },
-    { label: "Tổng sản phẩm", value: counts.products, icon: BoxIcon, tone: "bg-green-tint text-green-d" },
-    { label: "Người dùng", value: counts.users, icon: UsersIcon, tone: "bg-[#E4F0FB] text-[#1D6FE0]" },
-    { label: "Bài đánh giá", value: counts.reviews, icon: StarIcon, tone: "bg-[#FFF1D9] text-[#C2570C]" },
-    { label: "Bài viết", value: counts.posts, icon: FileTextIcon, tone: "bg-[#FDE8EF] text-[#DB2777]" },
+    {
+      href: "/admin/don-hang",
+      label: "Tổng đơn hàng",
+      value: counts.orders.toLocaleString("vi-VN"),
+      sub:
+        orders.pending > 0
+          ? `${orders.pending} đơn đang chờ`
+          : "Đã xử lý sạch sẽ",
+      icon: CartIcon,
+      tone: "bg-[#F1E8FB] text-[#7C3AED]",
+    },
+    {
+      href: "/admin/san-pham",
+      label: "Tổng sản phẩm",
+      value: counts.products.toLocaleString("vi-VN"),
+      sub: "Quản lý kho & giá",
+      icon: BoxIcon,
+      tone: "bg-green-tint text-green-d",
+    },
+    {
+      href: "/admin/khach-hang",
+      label: "Khách hàng",
+      value: counts.users.toLocaleString("vi-VN"),
+      sub: "Tài khoản đã đăng ký",
+      icon: UsersIcon,
+      tone: "bg-[#E4F0FB] text-[#1D6FE0]",
+    },
+    {
+      href: "/admin/blog",
+      label: "Bài viết Blog",
+      value: counts.posts.toLocaleString("vi-VN"),
+      sub: "Tư vấn & tin công nghệ",
+      icon: FileTextIcon,
+      tone: "bg-[#FDE8EF] text-[#DB2777]",
+    },
   ];
+
   const visits = [
-    { label: "Đang truy cập", value: traffic.online, icon: TrendUpIcon, tone: "bg-[#E3F5EA] text-green" },
-    { label: "Hôm nay", value: traffic.today, icon: TrendUpIcon, tone: "bg-green-tint text-green-d" },
-    { label: "Tháng này", value: traffic.month, icon: TrendUpIcon, tone: "bg-green-tint text-green-d" },
-    { label: "Năm nay", value: traffic.year, icon: TrendUpIcon, tone: "bg-green-tint text-green-d" },
-    { label: "Tổng cộng", value: traffic.total, icon: TrendUpIcon, tone: "bg-green-tint text-green-d" },
+    { label: "Đang truy cập", value: traffic.online, live: true },
+    { label: "Hôm nay", value: traffic.today },
+    { label: "Tháng này", value: traffic.month },
+    { label: "Năm nay", value: traffic.year },
+    { label: "Tổng cộng", value: traffic.total },
   ];
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Lời chào + lối tắt việc hay làm */}
-      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-green-dd via-green-d to-green p-6 text-white shadow-[0_12px_30px_rgba(11,94,44,0.25)] max-[520px]:p-5">
+      {/* Banner lời chào hiện đại + lối tắt việc hay làm */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#06381A] via-green-d to-[#198744] p-6 text-white shadow-[0_14px_34px_rgba(11,94,44,0.24)] max-[520px]:p-5">
         <div
           aria-hidden
-          className="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl"
+          className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full bg-[#7EE0A0]/20 blur-3xl"
         />
-        <p className="text-[13px] font-medium text-white/80">{greeting()} 👋</p>
-        <h1 className="mt-1 text-[24px] font-extrabold leading-tight max-[520px]:text-[20px]">
-          {orders.pending > 0
-            ? `Có ${orders.pending} đơn đang chờ bạn xử lý`
-            : "Hôm nay mọi thứ đều ổn — bắt tay vào việc thôi"}
-        </h1>
-        <div className="mt-4 flex flex-wrap gap-2.5">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -bottom-20 right-36 h-48 w-48 rounded-full bg-white/10 blur-2xl"
+        />
+        <div className="relative flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[12px] font-semibold text-white/95 ring-1 ring-white/20">
+              <span className="h-2 w-2 rounded-full bg-[#7EE0A0]" />
+              {greeting()} — Laptop Chính Nguyễn
+            </p>
+            <h1 className="mt-3 text-[25px] font-extrabold leading-tight tracking-[-0.02em] max-[520px]:text-[20px]">
+              {orders.pending > 0
+                ? `Có ${orders.pending} đơn đang chờ bạn xử lý hôm nay`
+                : "Kho hàng & đơn đều gọn gàng — sẵn sàng bứt phá doanh số!"}
+            </h1>
+          </div>
+          <div className="hidden items-center gap-2 rounded-2xl bg-white/10 px-4 py-2.5 text-right ring-1 ring-white/15 md:flex">
+            <UsersIcon className="h-5 w-5 text-[#7EE0A0]" />
+            <div>
+              <p className="text-[11px] text-white/75">Đang xem web</p>
+              <p className="text-[18px] font-extrabold leading-none">
+                {traffic.online.toLocaleString("vi-VN")}
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="relative mt-5 flex flex-wrap gap-2">
           {QUICK.map(({ href, label, icon: Icon }) => (
             <Link
               key={href}
               href={href}
-              className="flex items-center gap-2 rounded-xl bg-white/15 px-3.5 py-2 text-[13.5px] font-semibold text-white ring-1 ring-white/25 transition hover:bg-white hover:text-green-d"
+              className="flex items-center gap-2 rounded-xl bg-white/15 px-3.5 py-2 text-[13px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-sm transition hover:-translate-y-0.5 hover:bg-white hover:text-green-d hover:shadow-md"
             >
               <Icon className="h-4 w-4" />
               {label}
@@ -157,7 +222,7 @@ export default async function AdminDashboard({
 
       <section>
         <SectionTitle>Kinh doanh</SectionTitle>
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
           {business.map((c) => (
             <StatCard key={c.label} {...c} />
           ))}
@@ -167,16 +232,19 @@ export default async function AdminDashboard({
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.6fr_1fr]">
         <section className="min-w-0">
           <SectionTitle>Lượt truy cập</SectionTitle>
-          <div className="mb-3.5 grid grid-cols-2 gap-3.5 sm:grid-cols-3 xl:grid-cols-5">
+          <div className="mb-3.5 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
             {visits.map((c) => (
               <div
                 key={c.label}
-                className="rounded-2xl border border-line bg-white p-3.5 shadow-card"
+                className="rounded-2xl border border-line/90 bg-white p-3.5 shadow-card"
               >
-                <p className="truncate text-[12px] font-medium text-muted">
+                <p className="flex items-center gap-1.5 truncate text-[12px] font-medium text-muted">
+                  {c.live && (
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-green animate-pulse" />
+                  )}
                   {c.label}
                 </p>
-                <p className="mt-1 text-[20px] font-extrabold leading-none text-ink">
+                <p className="mt-1.5 text-[20px] font-extrabold leading-none tabular-nums text-ink">
                   {c.value.toLocaleString("vi-VN")}
                 </p>
               </div>
@@ -193,17 +261,17 @@ export default async function AdminDashboard({
 
         <section className="min-w-0">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-[13px] font-bold uppercase tracking-[0.08em] text-muted">
+            <h2 className="text-[12px] font-bold uppercase tracking-[0.1em] text-muted">
               Đơn cần xử lý ({orders.pending})
             </h2>
             <Link
               href="/admin/don-hang"
               className="text-[12.5px] font-semibold text-green-d hover:underline"
             >
-              Xem tất cả
+              Xem tất cả →
             </Link>
           </div>
-          <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+          <div className="overflow-hidden rounded-2xl border border-line/90 bg-white shadow-card">
             <PendingOrders
               initial={orders.recent.map((o) => ({
                 id: o.id,

@@ -3,13 +3,14 @@ import { SettingInput } from "@/components/admin/SettingInput";
 import { SettingImage } from "@/components/admin/SettingImage";
 import { FlashSaleSchedule } from "@/components/admin/FlashSaleSchedule";
 import { NeedsManager } from "@/components/admin/NeedsManager";
+import { SettingsTabs } from "@/components/admin/SettingsTabs";
 import { getNeeds, getSetting } from "@/lib/data";
 import { SITE } from "@/lib/site";
 
 export const metadata = { title: "Cài đặt" };
 export const dynamic = "force-dynamic";
 
-const OPTIONS: { key: string; title: string; desc: string }[] = [
+const DISPLAY_OPTIONS: { key: string; title: string; desc: string }[] = [
   {
     key: "comingSoon",
     title: 'Website đang hoàn thiện ("Coming soon")',
@@ -20,6 +21,9 @@ const OPTIONS: { key: string; title: string; desc: string }[] = [
     title: "Khối Flash Sale",
     desc: "Bật/tắt hiển thị khối Flash Sale trên trang chủ.",
   },
+];
+
+const CERT_OPTIONS: { key: string; title: string; desc: string }[] = [
   {
     key: "bctEnabled",
     title: "Badge Bộ Công Thương (footer)",
@@ -33,11 +37,10 @@ const OPTIONS: { key: string; title: string; desc: string }[] = [
   {
     key: "copyrightEnabled",
     title: "Dòng bản quyền (cuối footer)",
-    desc: "Bật để hiện dòng “© ... Laptop Chính Nguyễn” + Điều khoản · Bảo mật ở cuối trang. Đang tắt chờ Bộ Công Thương duyệt.",
+    desc: "Bật để hiện dòng “© ... Laptop Chính Nguyễn” + Điều khoản · Bảo mật ở cuối trang.",
   },
 ];
 
-// Link cho 2 badge chứng nhận ở footer (BCT online.gov.vn / DMCA).
 const CERTS: { key: string; title: string; desc: string; placeholder: string }[] =
   [
     {
@@ -54,7 +57,6 @@ const CERTS: { key: string; title: string; desc: string; placeholder: string }[]
     },
   ];
 
-// 3 nút liên hệ nổi (góc phải dưới): gọi điện / Messenger / Zalo.
 const CONTACTS: {
   key: string;
   title: string;
@@ -81,8 +83,6 @@ const CONTACTS: {
   },
 ];
 
-// Mã đo lường & marketing: GA4 / Google Tag Manager / Facebook Pixel.
-// Google Search Console đã xác minh sẵn nên không cần thêm ô ở đây.
 const TRACKING: {
   key: string;
   title: string;
@@ -98,20 +98,21 @@ const TRACKING: {
   {
     key: "gtmId",
     title: "Google Tag Manager (Container ID)",
-    desc: "Quản lý tập trung các thẻ đo lường/quảng cáo (dạng GTM-XXXXXXX). Nếu đã gắn GA4 bên trong GTM thì để trống ô GA4 phía trên để tránh đếm trùng.",
+    desc: "Quản lý tập trung các thẻ đo lường/quảng cáo (dạng GTM-XXXXXXX). Nếu đã gắn GA4 bên trên thì để trống ô này để tránh đếm trùng.",
     placeholder: "GTM-XXXXXXX",
   },
   {
     key: "fbPixelId",
     title: "Facebook Pixel ID",
-    desc: "Đo lường chuyển đổi quảng cáo Facebook/Meta (chỉ nhập dãy số ID).",
+    desc: "Đo lường chuyển đổi quảng cáo Facebook/Meta (chỉ nhập dãy số ID tập dữ liệu).",
     placeholder: "123456789012345",
   },
 ];
 
 export default async function AdminSettingsPage() {
   const [
-    toggleValues,
+    displayValues,
+    certToggleValues,
     contactValues,
     certValues,
     trackingValues,
@@ -120,149 +121,192 @@ export default async function AdminSettingsPage() {
     flashStart,
     flashEnd,
   ] = await Promise.all([
-      Promise.all(OPTIONS.map((o) => getSetting(o.key))),
-      Promise.all(CONTACTS.map((c) => getSetting(c.key))),
-      Promise.all(CERTS.map((c) => getSetting(c.key))),
-      Promise.all(TRACKING.map((t) => getSetting(t.key))),
-      getSetting("bctImage"),
-      getNeeds(),
-      getSetting("flashSaleStart"),
-      getSetting("flashSaleEnd"),
-    ]);
+    Promise.all(DISPLAY_OPTIONS.map((o) => getSetting(o.key))),
+    Promise.all(CERT_OPTIONS.map((o) => getSetting(o.key))),
+    Promise.all(CONTACTS.map((c) => getSetting(c.key))),
+    Promise.all(CERTS.map((c) => getSetting(c.key))),
+    Promise.all(TRACKING.map((t) => getSetting(t.key))),
+    getSetting("bctImage"),
+    getNeeds(),
+    getSetting("flashSaleStart"),
+    getSetting("flashSaleEnd"),
+  ]);
+
+  const hasTracking = trackingValues.some((v) => Boolean(v?.trim()));
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-[20px] font-bold text-ink">Cài đặt hiển thị</h1>
+    <div className="flex flex-col gap-5">
+      <div>
+        <h1 className="text-[20px] font-extrabold tracking-[-0.01em] text-ink">
+          Cài đặt hệ thống
+        </h1>
+        <p className="mt-0.5 text-[13px] text-muted">
+          Mọi thay đổi lưu vào database và áp dụng ngay lập tức cho toàn bộ khách
+          truy cập.
+        </p>
+      </div>
 
-      <section className="divide-y divide-line rounded-2xl border border-line bg-white">
-        {OPTIONS.map((opt, i) => (
-          <div
-            key={opt.key}
-            className="flex items-center justify-between gap-4 p-5"
-          >
-            <div>
-              <b className="text-[14.5px] text-ink">{opt.title}</b>
-              <p className="mt-0.5 text-[13px] text-muted">{opt.desc}</p>
+      <SettingsTabs
+        hasTracking={hasTracking}
+        panels={{
+          display: (
+            <div className="flex flex-col gap-5">
+              <section className="divide-y divide-line rounded-2xl border border-line/90 bg-white shadow-card">
+                {DISPLAY_OPTIONS.map((opt, i) => (
+                  <div
+                    key={opt.key}
+                    className="flex items-center justify-between gap-4 p-5"
+                  >
+                    <div>
+                      <b className="text-[14.5px] text-ink">{opt.title}</b>
+                      <p className="mt-0.5 text-[13px] text-muted">{opt.desc}</p>
+                    </div>
+                    <SettingToggle
+                      settingKey={opt.key}
+                      initial={displayValues[i] === "true"}
+                    />
+                  </div>
+                ))}
+              </section>
+
+              <section className="rounded-2xl border border-line/90 bg-white p-5 shadow-card">
+                <h2 className="text-[15px] font-bold text-ink">
+                  Lịch Flash Sale (ngày &amp; giờ)
+                </h2>
+                <p className="mb-4 mt-0.5 text-[13px] text-muted">
+                  Đặt khung giờ chạy Flash Sale. Khối chỉ hiện trong khoảng này
+                  (khi công tắc “Khối Flash Sale” đang bật) và đồng hồ đếm ngược
+                  tới giờ kết thúc.
+                </p>
+                <FlashSaleSchedule
+                  start={flashStart ?? ""}
+                  end={flashEnd ?? ""}
+                />
+              </section>
             </div>
-            <SettingToggle settingKey={opt.key} initial={toggleValues[i] === "true"} />
-          </div>
-        ))}
-      </section>
+          ),
 
-      {/* Lịch Flash Sale: đặt ngày + giờ bắt đầu/kết thúc cho chương trình */}
-      <div>
-        <h2 className="mb-1 text-[15px] font-bold text-ink">
-          Lịch Flash Sale (ngày &amp; giờ)
-        </h2>
-        <p className="mb-3 text-[13px] text-muted">
-          Đặt khung giờ chạy Flash Sale. Khối chỉ hiện trong khoảng này (khi công
-          tắc “Khối Flash Sale” đang bật) và đồng hồ đếm ngược tới giờ kết thúc.
-        </p>
-        <section className="rounded-2xl border border-line bg-white p-5">
-          <FlashSaleSchedule start={flashStart ?? ""} end={flashEnd ?? ""} />
-        </section>
-      </div>
+          contact: (
+            <div className="flex flex-col gap-5">
+              <section className="flex flex-col gap-5 rounded-2xl border border-line/90 bg-white p-5 shadow-card">
+                <div>
+                  <h2 className="text-[15px] font-bold text-ink">
+                    Nút liên hệ nổi (góc phải dưới)
+                  </h2>
+                  <p className="mt-0.5 text-[13px] text-muted">
+                    Đổi số điện thoại / link cho 3 nút Gọi · Messenger · Zalo. Để
+                    trống sẽ dùng giá trị mặc định.
+                  </p>
+                </div>
+                {CONTACTS.map((c, i) => (
+                  <div key={c.key}>
+                    <b className="text-[14px] text-ink">{c.title}</b>
+                    <p className="mb-2 mt-0.5 text-[12.5px] text-muted">
+                      {c.desc}
+                    </p>
+                    <SettingInput
+                      settingKey={c.key}
+                      initial={contactValues[i] ?? ""}
+                      placeholder={c.placeholder}
+                    />
+                  </div>
+                ))}
+              </section>
 
-      {/* Nút liên hệ nổi — 3 ô nhập link để đổi nhanh */}
-      <div>
-        <h2 className="mb-1 text-[15px] font-bold text-ink">
-          Nút liên hệ nổi (góc phải dưới)
-        </h2>
-        <p className="mb-3 text-[13px] text-muted">
-          Đổi số điện thoại / link cho 3 nút Gọi · Messenger · Zalo. Để trống sẽ
-          dùng giá trị mặc định.
-        </p>
-        <section className="flex flex-col gap-5 rounded-2xl border border-line bg-white p-5">
-          {CONTACTS.map((c, i) => (
-            <div key={c.key}>
-              <b className="text-[14px] text-ink">{c.title}</b>
-              <p className="mb-2 mt-0.5 text-[12.5px] text-muted">{c.desc}</p>
-              <SettingInput
-                settingKey={c.key}
-                initial={contactValues[i] ?? ""}
-                placeholder={c.placeholder}
-              />
+              <section className="divide-y divide-line rounded-2xl border border-line/90 bg-white shadow-card">
+                {CERT_OPTIONS.map((opt, i) => (
+                  <div
+                    key={opt.key}
+                    className="flex items-center justify-between gap-4 p-5"
+                  >
+                    <div>
+                      <b className="text-[14.5px] text-ink">{opt.title}</b>
+                      <p className="mt-0.5 text-[13px] text-muted">{opt.desc}</p>
+                    </div>
+                    <SettingToggle
+                      settingKey={opt.key}
+                      initial={certToggleValues[i] === "true"}
+                    />
+                  </div>
+                ))}
+              </section>
+
+              <section className="flex flex-col gap-5 rounded-2xl border border-line/90 bg-white p-5 shadow-card">
+                <div>
+                  <h2 className="text-[15px] font-bold text-ink">
+                    Logo &amp; Link chứng nhận (Bộ Công Thương / DMCA)
+                  </h2>
+                  <p className="mt-0.5 text-[13px] text-muted">
+                    Dán link + tải ảnh logo BCT gửi về, sau đó bật công tắc tương
+                    ứng phía trên.
+                  </p>
+                </div>
+                <div>
+                  <b className="text-[14px] text-ink">
+                    Ảnh logo Bộ Công Thương (họ gửi về khi duyệt)
+                  </b>
+                  <p className="mb-2 mt-0.5 text-[12.5px] text-muted">
+                    Tải ảnh logo BCT gửi về để hiện ở footer (thay badge mặc định).
+                  </p>
+                  <SettingImage settingKey="bctImage" initial={bctImg ?? ""} />
+                </div>
+                {CERTS.map((c, i) => (
+                  <div key={c.key}>
+                    <b className="text-[14px] text-ink">{c.title}</b>
+                    <p className="mb-2 mt-0.5 text-[12.5px] text-muted">
+                      {c.desc}
+                    </p>
+                    <SettingInput
+                      settingKey={c.key}
+                      initial={certValues[i] ?? ""}
+                      placeholder={c.placeholder}
+                    />
+                  </div>
+                ))}
+              </section>
             </div>
-          ))}
-        </section>
-      </div>
+          ),
 
-      {/* Link badge chứng nhận (BCT / DMCA) — bật/tắt ở công tắc phía trên */}
-      <div>
-        <h2 className="mb-1 text-[15px] font-bold text-ink">
-          Chứng nhận footer (Bộ Công Thương / DMCA)
-        </h2>
-        <p className="mb-3 text-[13px] text-muted">
-          Dán link vào ô dưới, rồi bật công tắc tương ứng ở phần trên để badge
-          hiện ở footer. Chưa duyệt thì cứ để tắt.
-        </p>
-        <section className="flex flex-col gap-5 rounded-2xl border border-line bg-white p-5">
-          <div>
-            <b className="text-[14px] text-ink">
-              Ảnh logo Bộ Công Thương (họ gửi về khi duyệt)
-            </b>
-            <p className="mb-2 mt-0.5 text-[12.5px] text-muted">
-              Tải ảnh logo BCT gửi về để hiện ở footer (thay badge mặc định).
-              Vẫn phải dán link + bật công tắc “Badge Bộ Công Thương”.
-            </p>
-            <SettingImage settingKey="bctImage" initial={bctImg ?? ""} />
-          </div>
+          tracking: (
+            <section className="flex flex-col gap-5 rounded-2xl border border-line/90 bg-white p-5 shadow-card">
+              <div>
+                <h2 className="text-[15px] font-bold text-ink">
+                  Đo lường &amp; Marketing (GA4 / GTM / Facebook Pixel)
+                </h2>
+                <p className="mt-0.5 text-[13px] text-muted">
+                  Dán mã đo lường vào đây, script sẽ tự nạp sau khi trang hiển thị
+                  xong (không ảnh hưởng tốc độ tải trang).
+                </p>
+              </div>
+              {TRACKING.map((t, i) => (
+                <div key={t.key}>
+                  <b className="text-[14px] text-ink">{t.title}</b>
+                  <p className="mb-2 mt-0.5 text-[12.5px] text-muted">
+                    {t.desc}
+                  </p>
+                  <SettingInput
+                    settingKey={t.key}
+                    initial={trackingValues[i] ?? ""}
+                    placeholder={t.placeholder}
+                  />
+                </div>
+              ))}
+            </section>
+          ),
 
-          {CERTS.map((c, i) => (
-            <div key={c.key}>
-              <b className="text-[14px] text-ink">{c.title}</b>
-              <p className="mb-2 mt-0.5 text-[12.5px] text-muted">{c.desc}</p>
-              <SettingInput
-                settingKey={c.key}
-                initial={certValues[i] ?? ""}
-                placeholder={c.placeholder}
-              />
-            </div>
-          ))}
-        </section>
-      </div>
-
-      {/* Đo lường & Marketing (GA4 / GTM / Facebook Pixel) */}
-      <div>
-        <h2 className="mb-1 text-[15px] font-bold text-ink">
-          Đo lường &amp; Marketing (GA4 / GTM / Facebook Pixel)
-        </h2>
-        <p className="mb-3 text-[13px] text-muted">
-          Dán mã đo lường vào đây, script sẽ tự tải sau khi trang hiển thị xong
-          (không ảnh hưởng tốc độ tải trang).
-        </p>
-        <section className="flex flex-col gap-5 rounded-2xl border border-line bg-white p-5">
-          {TRACKING.map((t, i) => (
-            <div key={t.key}>
-              <b className="text-[14px] text-ink">{t.title}</b>
-              <p className="mb-2 mt-0.5 text-[12.5px] text-muted">{t.desc}</p>
-              <SettingInput
-                settingKey={t.key}
-                initial={trackingValues[i] ?? ""}
-                placeholder={t.placeholder}
-              />
-            </div>
-          ))}
-        </section>
-      </div>
-
-      {/* Nhu cầu sử dụng — admin tự thêm/sửa; form thêm SP + bộ lọc web dùng theo */}
-      <div>
-        <h2 className="mb-1 text-[15px] font-bold text-ink">
-          Nhu cầu sử dụng
-        </h2>
-        <p className="mb-3 text-[13px] text-muted">
-          Danh sách nhu cầu để tick khi thêm sản phẩm và làm bộ lọc ngoài web
-          (Gaming, Văn phòng…). Đổi tên / thêm / xoá rồi bấm “Lưu danh sách”.
-        </p>
-        <section className="rounded-2xl border border-line bg-white p-5">
-          <NeedsManager initial={needs} />
-        </section>
-      </div>
-
-      <p className="rounded-xl bg-green-tint px-4 py-3 text-[12.5px] text-green-d">
-        Cài đặt được lưu vào database và áp dụng cho toàn bộ khách truy cập ngay.
-      </p>
+          needs: (
+            <section className="rounded-2xl border border-line/90 bg-white p-5 shadow-card">
+              <h2 className="text-[15px] font-bold text-ink">Nhu cầu sử dụng</h2>
+              <p className="mb-4 mt-0.5 text-[13px] text-muted">
+                Danh sách nhu cầu để tick khi thêm sản phẩm và làm bộ lọc ngoài
+                web (Gaming, Văn phòng…). Đổi tên / thêm / xoá rồi bấm “Lưu danh
+                sách”.
+              </p>
+              <NeedsManager initial={needs} />
+            </section>
+          ),
+        }}
+      />
     </div>
   );
 }

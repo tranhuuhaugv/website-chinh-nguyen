@@ -7,69 +7,34 @@ import { getCustomPages, getPolicyPublicSlug } from "@/lib/data";
 export const metadata = { title: "Trang nội dung" };
 export const dynamic = "force-dynamic";
 
-export default async function AdminStaticPagesPage() {
-  const custom = await getCustomPages();
+interface PageRow {
+  slug: string;
+  title: string;
+  path: string;
+  custom: boolean;
+}
 
-  const policyPages = await Promise.all(
-    Object.entries(POLICIES).map(async ([slug, p]) => ({
-      slug,
-      title: p.title,
-      path: `/chinh-sach/${await getPolicyPublicSlug(slug)}`,
-      custom: false,
-    })),
-  );
-  const fixedPages = [
-    ...Object.entries(INFO_PAGES).map(([slug, p]) => ({
-      slug,
-      title: p.title,
-      path: `/${slug}`,
-      custom: false,
-    })),
-    ...policyPages,
-  ];
-  const customPages = custom.map((p) => ({
-    slug: p.slug,
-    title: p.title,
-    path: `/chinh-sach/${p.slug}`,
-    custom: true,
-  }));
-  const pages = [...fixedPages, ...customPages];
-
+function PageGroup({
+  title,
+  subtitle,
+  rows,
+}: {
+  title: string;
+  subtitle: string;
+  rows: PageRow[];
+}) {
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-[20px] font-bold text-ink">Trang nội dung</h1>
-          <p className="mt-1 text-[13.5px] text-muted">
-            Sửa nội dung trang Giới thiệu, Liên hệ, Chính sách — hoặc tự tạo trang
-            mới. Sửa xong bấm Lưu là web cập nhật ngay.
-          </p>
-        </div>
-        <Link
-          href="/admin/trang-tinh/them"
-          className="flex h-9 items-center gap-1.5 rounded-lg bg-green px-3.5 text-sm font-semibold text-white transition hover:bg-green-d"
-        >
-          <PlusIcon className="h-4 w-4" />
-          Thêm trang
-        </Link>
+    <section className="overflow-hidden rounded-2xl border border-line/90 bg-white shadow-card">
+      <div className="border-b border-line bg-bg/50 px-5 py-3.5">
+        <h2 className="text-[14.5px] font-bold text-ink">{title}</h2>
+        <p className="text-[12.5px] text-muted">{subtitle}</p>
       </div>
-
-      <div className="overflow-x-auto rounded-2xl border border-line bg-white shadow-sm">
+      <div className="overflow-x-auto">
         <table className="w-full min-w-[560px] text-left text-[13.5px]">
-          <thead>
-            <tr className="border-b border-line bg-bg text-[12.5px] uppercase tracking-wide text-muted">
-              <th className="px-4 py-3 font-semibold">Tên trang</th>
-              <th className="px-4 py-3 font-semibold">Đường dẫn</th>
-              <th className="px-4 py-3 text-right font-semibold">Thao tác</th>
-            </tr>
-          </thead>
-          <tbody>
-            {pages.map((p) => (
-              <tr
-                key={p.slug}
-                className="border-b border-line last:border-0 hover:bg-bg/60"
-              >
-                <td className="px-4 py-3 font-medium text-ink">
+          <tbody className="divide-y divide-line">
+            {rows.map((p) => (
+              <tr key={p.slug} className="transition hover:bg-green-tint/25">
+                <td className="px-5 py-3.5 font-semibold text-ink">
                   {p.title}
                   {p.custom && (
                     <span className="ml-2 rounded-full bg-green-soft px-2 py-0.5 text-[10.5px] font-semibold text-green-d">
@@ -77,17 +42,27 @@ export default async function AdminStaticPagesPage() {
                     </span>
                   )}
                 </td>
-                <td className="px-4 py-3">
-                  <code className="text-muted">{p.path}</code>
+                <td className="px-4 py-3.5">
+                  <code className="rounded-md bg-bg px-2 py-0.5 text-[12.5px] text-ink-2">
+                    {p.path}
+                  </code>
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-5 py-3.5">
                   <div className="flex items-center justify-end gap-1.5">
                     <Link
-                      href={`/admin/trang-tinh/${p.slug}`}
-                      aria-label="Sửa"
-                      className="flex h-8 items-center gap-1.5 rounded-lg border border-line px-3 text-[13px] text-ink-2 transition hover:border-green hover:text-green-d"
+                      href={p.path}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex h-8 items-center rounded-lg border border-line bg-white px-2.5 text-[12.5px] font-medium text-ink-2 transition hover:border-green hover:text-green-d"
                     >
-                      <EditIcon className="h-4 w-4" />
+                      Xem ↗
+                    </Link>
+                    <Link
+                      href={`/admin/trang-tinh/${p.slug}`}
+                      aria-label={`Sửa ${p.title}`}
+                      className="flex h-8 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-[12.5px] font-semibold text-ink-2 transition hover:border-green hover:bg-green-tint/40 hover:text-green-d"
+                    >
+                      <EditIcon className="h-3.5 w-3.5" />
                       Sửa
                     </Link>
                     {p.custom && (
@@ -100,6 +75,76 @@ export default async function AdminStaticPagesPage() {
           </tbody>
         </table>
       </div>
+    </section>
+  );
+}
+
+export default async function AdminStaticPagesPage() {
+  const custom = await getCustomPages();
+
+  const infoRows: PageRow[] = Object.entries(INFO_PAGES).map(([slug, p]) => ({
+    slug,
+    title: p.title,
+    path: `/${slug}`,
+    custom: false,
+  }));
+
+  const policyRows: PageRow[] = await Promise.all(
+    Object.entries(POLICIES).map(async ([slug, p]) => ({
+      slug,
+      title: p.title,
+      path: `/chinh-sach/${await getPolicyPublicSlug(slug)}`,
+      custom: false,
+    })),
+  );
+
+  const customRows: PageRow[] = custom.map((p) => ({
+    slug: p.slug,
+    title: p.title,
+    path: `/chinh-sach/${p.slug}`,
+    custom: true,
+  }));
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-[20px] font-extrabold tracking-[-0.01em] text-ink">
+            Trang nội dung &amp; Chính sách
+          </h1>
+          <p className="mt-0.5 text-[13px] text-muted">
+            Chỉnh sửa trang Giới thiệu, Liên hệ, 6 trang Chính sách hoặc tự tạo
+            trang mới. Bấm “Xem ↗” để mở trang thật ngay lập tức.
+          </p>
+        </div>
+        <Link
+          href="/admin/trang-tinh/them"
+          className="flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-r from-green-d to-green px-4 text-[13px] font-semibold text-white shadow-[0_4px_12px_rgba(11,94,44,0.22)] transition hover:brightness-105"
+        >
+          <PlusIcon className="h-4 w-4" />
+          Thêm trang mới
+        </Link>
+      </div>
+
+      <PageGroup
+        title="Trang giới thiệu & liên hệ"
+        subtitle="Hiển thị trên thanh điều hướng đầu trang và chân trang"
+        rows={infoRows}
+      />
+
+      <PageGroup
+        title="Chính sách cửa hàng"
+        subtitle="Bảo hành, Đổi trả, Giao hàng, Trả góp, Điều khoản và Bảo mật"
+        rows={policyRows}
+      />
+
+      {customRows.length > 0 && (
+        <PageGroup
+          title="Trang tự tạo"
+          subtitle="Các trang thông tin/chính sách bạn tự tạo thêm"
+          rows={customRows}
+        />
+      )}
     </div>
   );
 }

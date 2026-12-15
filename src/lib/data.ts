@@ -1162,9 +1162,30 @@ export async function getPolicyNavItems(): Promise<
 }
 
 // --- Sản phẩm & thương hiệu (admin) ---
-/** Danh sách sản phẩm cho trang quản trị (đọc DB thật). */
+/** Danh sách sản phẩm cho trang quản trị (đọc DB thật; NO_DB trả mock để xem demo). */
 export async function getAdminProducts() {
-  if (NO_DB) return [];
+  if (NO_DB) {
+    return MOCK_PRODUCTS.map((p, i) => ({
+      id: p.id,
+      slug: p.slug,
+      name: p.name,
+      brand: p.brand,
+      price: p.price,
+      condition: p.condition ?? "used",
+      stockStatus: p.stockStatus ?? "con_hang",
+      cpu: p.cpu,
+      ram: p.ram,
+      storage: p.storage,
+      series: p.series ?? "",
+      updatedBy: "admin",
+      image: p.images?.find((u) => u && u.trim()) ?? null,
+      accent: p.accent,
+      isFeatured: Boolean(p.isFeatured),
+      active: p.active ?? true,
+      views: p.views ?? (i + 1) * 42,
+      sort: i + 1,
+    }));
+  }
   const rows = await prisma.product.findMany({
     ...withBrand,
     orderBy: [{ sort: "asc" }, { createdAt: "desc" }],
@@ -1176,12 +1197,15 @@ export async function getAdminProducts() {
     brand: p.brand.name,
     price: p.price,
     condition: p.condition,
+    stockStatus: p.stockStatus ?? "con_hang",
     cpu: p.cpu,
     ram: p.ram,
     storage: p.storage,
     series: p.series ?? "", // slug dòng máy để lọc trong admin
     updatedBy: p.updatedBy ?? "", // email admin thêm/sửa gần nhất
-    image: p.images?.[0] ?? null, // ảnh thu nhỏ cho danh sách
+    // Luôn lấy ảnh đầu tiên hợp lệ của sản phẩm.
+    image: p.images?.find((u) => u && u.trim()) ?? null,
+    accent: p.accent as ProductAccent,
     isFeatured: p.isFeatured,
     active: p.active,
     views: p.views,
@@ -1401,6 +1425,18 @@ export function getSideBanners(): Promise<BannerItem[]> {
   return readBanners("sideBanners");
 }
 
+/** Số đơn hàng đang chờ xử lý (dùng cho badge đỏ trên Sidebar Admin). */
+export async function getPendingOrderCount(): Promise<number> {
+  if (NO_DB) return 3;
+  try {
+    return await prisma.order.count({
+      where: { status: { in: ["new", "processing"] } },
+    });
+  } catch {
+    return 0;
+  }
+}
+
 // --- Thống kê tổng quan (admin dashboard) ---
 export interface DashboardCounts {
   orders: number;
@@ -1408,6 +1444,7 @@ export interface DashboardCounts {
   reviews: number;
   posts: number;
   users: number;
+  doneRevenue: number;
 }
 export interface TrafficStats {
   online: number;
@@ -1429,14 +1466,19 @@ export async function getDashboardCounts(): Promise<DashboardCounts> {
       reviews: 146,
       posts: BLOG_POSTS.length,
       users: 9145,
+      doneRevenue: 348_500_000,
     };
   }
-  const [orders, products, posts, users, reviewAgg] = await Promise.all([
+  const [orders, products, posts, users, reviewAgg, revAgg] = await Promise.all([
     prisma.order.count(),
     prisma.product.count(),
     prisma.blogPost.count(),
     prisma.user.count(),
     prisma.product.aggregate({ _sum: { reviewCount: true } }),
+    prisma.order.aggregate({
+      where: { status: "done", total: { not: null } },
+      _sum: { total: true },
+    }),
   ]);
   return {
     orders,
@@ -1444,6 +1486,7 @@ export async function getDashboardCounts(): Promise<DashboardCounts> {
     posts,
     users,
     reviews: reviewAgg._sum.reviewCount ?? 0,
+    doneRevenue: revAgg._sum.total ?? 0,
   };
 }
 
@@ -1939,7 +1982,7 @@ export async function getSeoAuditData(): Promise<SeoAuditData> {
         aboutPhotos.length > 0
           ? `Đã có ${aboutPhotos.length} ảnh cửa hàng thật (được dùng trong Schema ComputerStore).`
           : "Chưa tải ảnh cửa hàng thật — Schema đang dùng tạm logo.",
-      href: "/admin/anh-cua-hang",
+      href: "/admin/thu-vien-anh?tab=store",
     },
     {
       label: "Thuộc tính Alt SEO cho Banner",

@@ -300,7 +300,9 @@ export async function PUT(req: Request) {
   }
 }
 
-// Sửa NHANH ngay trong danh sách: bật/tắt Nổi bật, Hiển thị, hoặc đổi STT.
+const VALID_STOCK = new Set(["con_hang", "sap_ve", "het_hang"]);
+
+// Sửa NHANH ngay trong danh sách: bật/tắt Nổi bật, Hiển thị, đổi STT, giá bán hoặc trạng thái kho.
 export async function PATCH(req: Request) {
   if (!(await requireAdmin())) {
     return NextResponse.json({ ok: false }, { status: 401 });
@@ -309,20 +311,36 @@ export async function PATCH(req: Request) {
   const id = str(body?.id);
   if (!id) return NextResponse.json({ ok: false, error: "missing_id" }, { status: 400 });
 
-  const data: { isFeatured?: boolean; active?: boolean; sort?: number } = {};
+  const data: {
+    isFeatured?: boolean;
+    active?: boolean;
+    sort?: number;
+    price?: number;
+    stockStatus?: string;
+    updatedBy?: string | null;
+  } = {};
   if (typeof body?.isFeatured === "boolean") data.isFeatured = body.isFeatured;
   if (typeof body?.active === "boolean") data.active = body.active;
   if (body?.sort !== undefined) {
     const n = num(body.sort);
     if (n !== null) data.sort = n;
   }
+  if (body?.price !== undefined) {
+    const n = num(body.price);
+    if (n !== null && n > 0) data.price = Math.round(n);
+  }
+  if (typeof body?.stockStatus === "string" && VALID_STOCK.has(body.stockStatus)) {
+    data.stockStatus = body.stockStatus;
+  }
   if (!Object.keys(data).length) {
     return NextResponse.json({ ok: false, error: "no_field" }, { status: 400 });
   }
   try {
+    const updatedBy = await currentAdminName();
+    if (updatedBy) data.updatedBy = updatedBy;
     const p = await prisma.product.update({ where: { id }, data });
     done(p.slug);
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, updatedBy: p.updatedBy ?? "" });
   } catch (err) {
     console.error("Sửa nhanh sản phẩm lỗi:", err);
     return NextResponse.json({ ok: false, error: "update_failed" }, { status: 500 });

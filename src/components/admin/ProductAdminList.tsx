@@ -4,11 +4,13 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { EditIcon, PlusIcon, TrashIcon } from "@/components/icons";
+import { EditIcon, PlusIcon, SearchIcon, TrashIcon } from "@/components/icons";
+import { ProductImage } from "@/components/ProductImage";
 import { formatPrice } from "@/lib/format";
+import type { ProductAccent } from "@/lib/types";
 
-// Quản lý sản phẩm: đọc DB thật, tìm kiếm + lọc hãng/tình trạng, sửa/xoá thật.
-// Bật/tắt Nổi bật + Hiển thị, sửa STT ngay trong danh sách (không mở form).
+// Quản lý sản phẩm: tìm kiếm + lọc hãng/dòng máy/tình trạng/kho, sửa nhanh
+// giá bán, trạng thái kho, Nổi bật, Hiển thị và STT ngay tại dòng bảng.
 
 export interface AdminProduct {
   id: string;
@@ -17,12 +19,14 @@ export interface AdminProduct {
   brand: string;
   price: number;
   condition: string;
+  stockStatus: string;
   cpu: string;
   ram: string;
   storage: string;
   series: string;
   updatedBy: string;
   image: string | null;
+  accent?: ProductAccent;
   isFeatured: boolean;
   active: boolean;
   views: number;
@@ -30,8 +34,13 @@ export interface AdminProduct {
 }
 
 const PER_PAGE = 20;
-
 const SCROLL_KEY = "admin-products-scroll";
+
+const STOCK_STYLE: Record<string, string> = {
+  con_hang: "border-green/30 bg-green-soft text-green-d",
+  sap_ve: "border-amber/40 bg-amber/15 text-[#9A6E00]",
+  het_hang: "border-sale/30 bg-sale/10 text-sale",
+};
 
 function saveScroll(url: string) {
   try {
@@ -52,40 +61,40 @@ export function ProductAdminList({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [rows, setRows] = useState(products);
-  // Khởi tạo bộ lọc/trang TỪ URL -> mở 1 sản phẩm rồi bấm back sẽ về đúng
-  // bộ lọc + trang trước đó (thay vì reset về đầu).
   const [q, setQ] = useState(() => searchParams.get("q") ?? "");
   const [brand, setBrand] = useState(() => searchParams.get("brand") ?? "Tất cả");
-  const [series, setSeries] = useState(
-    () => searchParams.get("series") ?? "Tất cả",
-  );
+  const [series, setSeries] = useState(() => searchParams.get("series") ?? "Tất cả");
   const [cond, setCond] = useState(() => searchParams.get("cond") ?? "Tất cả");
+  const [stock, setStock] = useState(() => searchParams.get("stock") ?? "all");
   const [page, setPage] = useState(() => Number(searchParams.get("page")) || 1);
   const [busy, setBusy] = useState<string | null>(null);
+  const [editingPriceId, setEditingPriceId] = useState<string | null>(null);
+  const [priceDraft, setPriceDraft] = useState("");
+  const [toast, setToast] = useState<string | null>(null);
 
-  // Ghi bộ lọc/trang hiện tại vào URL (?q&brand&series&cond&page) bằng replace
-  // (không tạo lịch sử thừa, không cuộn trang). Nhờ vậy khi mở 1 sản phẩm rồi
-  // bấm back, danh sách trở lại đúng bộ lọc + trang + vị trí cuộn trước đó.
+  function showToast(msg: string) {
+    setToast(msg);
+    setTimeout(() => setToast((cur) => (cur === msg ? null : cur)), 2200);
+  }
+
   useEffect(() => {
     const sp = new URLSearchParams();
     if (q.trim()) sp.set("q", q.trim());
     if (brand !== "Tất cả") sp.set("brand", brand);
     if (series !== "Tất cả") sp.set("series", series);
     if (cond !== "Tất cả") sp.set("cond", cond);
+    if (stock !== "all") sp.set("stock", stock);
     if (page > 1) sp.set("page", String(page));
     const qs = sp.toString();
     if (qs !== searchParams.toString()) {
       router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
     }
-  }, [q, brand, series, cond, page, pathname, router, searchParams]);
+  }, [q, brand, series, cond, stock, page, pathname, router, searchParams]);
 
-  // URL danh sách hiện tại (kèm bộ lọc/trang) — truyền sang trang sửa để lưu xong
-  // quay về ĐÚNG chỗ này thay vì danh sách trống.
   const listUrl = searchParams.toString()
     ? `${pathname}?${searchParams.toString()}`
     : pathname;
 
-  // Khôi phục vị trí cuộn khi quay lại từ trang sửa.
   useEffect(() => {
     try {
       const raw = sessionStorage.getItem(SCROLL_KEY);
@@ -96,7 +105,6 @@ export function ProductAdminList({
     } catch {
       /* bỏ qua */
     }
-    // chỉ chạy 1 lần khi vào trang
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -105,7 +113,21 @@ export function ProductAdminList({
     [rows],
   );
 
-  // Dòng máy của hãng đang chọn (slug bắt đầu bằng slug hãng).
+  const stockCounts = useMemo(() => {
+    let conHang = 0;
+    let sapVe = 0;
+    let hetHang = 0;
+    let hidden = 0;
+    for (const p of rows) {
+      if (!p.active) hidden++;
+      const s = p.stockStatus || "con_hang";
+      if (s === "het_hang") hetHang++;
+      else if (s === "sap_ve") sapVe++;
+      else conHang++;
+    }
+    return { all: rows.length, conHang, sapVe, hetHang, hidden };
+  }, [rows]);
+
   const brandSeries = useMemo(() => {
     if (brand === "Tất cả") return [];
     const bslug = brand.toLowerCase().replace(/[^a-z0-9]+/g, "-");
@@ -114,15 +136,27 @@ export function ProductAdminList({
 
   const filtered = useMemo(() => {
     const kw = q.trim().toLowerCase();
-    return rows.filter(
-      (p) =>
-        (brand === "Tất cả" || p.brand === brand) &&
-        (series === "Tất cả" || p.series === series) &&
-        (cond === "Tất cả" ||
-          (cond === "Cũ" ? p.condition !== "new" : p.condition === "new")) &&
-        (!kw || `${p.name} ${p.brand} ${p.cpu}`.toLowerCase().includes(kw)),
-    );
-  }, [rows, q, brand, series, cond]);
+    return rows.filter((p) => {
+      if (brand !== "Tất cả" && p.brand !== brand) return false;
+      if (series !== "Tất cả" && p.series !== series) return false;
+      if (cond !== "Tất cả") {
+        const isNew = p.condition === "new";
+        if (cond === "Cũ" && isNew) return false;
+        if (cond === "Mới" && !isNew) return false;
+      }
+      if (stock === "hidden" && p.active) return false;
+      if (
+        (stock === "con_hang" || stock === "sap_ve" || stock === "het_hang") &&
+        (p.stockStatus || "con_hang") !== stock
+      ) {
+        return false;
+      }
+      if (kw && !`${p.name} ${p.brand} ${p.cpu} ${p.ram}`.toLowerCase().includes(kw)) {
+        return false;
+      }
+      return true;
+    });
+  }, [rows, q, brand, series, cond, stock]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const cur = Math.min(page, totalPages);
@@ -137,6 +171,7 @@ export function ProductAdminList({
       });
       if (res.ok) {
         setRows((prev) => prev.filter((x) => x.id !== p.id));
+        showToast("Đã xoá sản phẩm");
         router.refresh();
       } else {
         alert("Xoá thất bại, vui lòng thử lại.");
@@ -146,8 +181,8 @@ export function ProductAdminList({
     }
   }
 
-  // Sửa nhanh 1 field (Nổi bật / Hiển thị / STT) — cập nhật ngay tại chỗ.
-  async function quick(id: string, patch: Partial<AdminProduct>) {
+  // Sửa nhanh 1 field ngay trong danh sách (giá, kho, nổi bật, hiển thị, STT).
+  async function quick(id: string, patch: Partial<AdminProduct>, label = "Đã lưu") {
     setRows((prev) => prev.map((x) => (x.id === id ? { ...x, ...patch } : x)));
     try {
       const res = await fetch("/api/admin/products", {
@@ -155,7 +190,19 @@ export function ProductAdminList({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, ...patch }),
       });
-      if (!res.ok) {
+      if (res.ok) {
+        const json = (await res.json().catch(() => null)) as {
+          updatedBy?: string;
+        } | null;
+        if (json?.updatedBy) {
+          setRows((prev) =>
+            prev.map((x) =>
+              x.id === id ? { ...x, updatedBy: json.updatedBy! } : x,
+            ),
+          );
+        }
+        showToast(`${label} ✓`);
+      } else {
         alert("Lưu thất bại, thử lại.");
         router.refresh();
       }
@@ -165,26 +212,42 @@ export function ProductAdminList({
     }
   }
 
+  function startEditPrice(p: AdminProduct) {
+    setEditingPriceId(p.id);
+    setPriceDraft(String(p.price));
+  }
+
+  function commitPrice(p: AdminProduct) {
+    const clean = Number(priceDraft.replace(/[.,\s]/g, ""));
+    setEditingPriceId(null);
+    if (!Number.isFinite(clean) || clean <= 0 || clean === p.price) return;
+    quick(p.id, { price: Math.round(clean) }, "Đã cập nhật giá");
+  }
+
   const chip = (active: boolean) =>
-    `shrink-0 rounded-full px-3 py-1.5 text-[13px] font-medium transition ${
-      active ? "bg-green text-white" : "bg-bg text-ink-2 hover:bg-green-tint"
+    `shrink-0 rounded-full px-3 py-1.5 text-[12.5px] font-semibold transition ${
+      active
+        ? "bg-gradient-to-r from-green-d to-green text-white shadow-sm"
+        : "border border-line bg-white text-ink-2 hover:border-green/50 hover:text-green-d"
     }`;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
+      {/* Tiêu đề & nút hành động */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[20px] font-bold text-ink">
-            Quản lý sản phẩm ({rows.length})
+          <h1 className="text-[20px] font-extrabold tracking-[-0.01em] text-ink">
+            Kho sản phẩm ({rows.length})
           </h1>
           <p className="mt-0.5 text-[12.5px] text-muted">
-            Dữ liệu thật từ database — sửa giá / cấu hình / ảnh tại đây.
+            Bấm trực tiếp vào <b>Giá bán</b> hoặc <b>Trạng thái kho</b> để sửa
+            nhanh ngay tại bảng — tự lưu tức thì.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/admin/san-pham/noi-bat"
-            className="flex h-9 items-center gap-1.5 rounded-lg border border-line bg-white px-3.5 text-sm font-semibold text-ink-2 transition hover:border-green hover:text-green-d"
+            className="flex h-9 items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 text-[13px] font-semibold text-ink-2 shadow-sm transition hover:border-green hover:text-green-d"
           >
             ⇅ Sắp xếp nổi bật
           </Link>
@@ -198,7 +261,7 @@ export function ProductAdminList({
                   }`
                 : "/admin/san-pham/them"
             }
-            className="flex h-9 items-center gap-1.5 rounded-lg bg-green px-3.5 text-sm font-semibold text-white transition hover:bg-green-d"
+            className="flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-r from-green-d to-green px-4 text-[13px] font-semibold text-white shadow-[0_4px_12px_rgba(11,94,44,0.22)] transition hover:brightness-105"
           >
             <PlusIcon className="h-4 w-4" />
             Thêm sản phẩm
@@ -206,25 +269,63 @@ export function ProductAdminList({
         </div>
       </div>
 
-      {/* Tìm kiếm + lọc */}
-      <div className="flex flex-col gap-2.5 rounded-2xl border border-line bg-white p-3">
-        <input
-          value={q}
-          onChange={(e) => {
-            setQ(e.target.value);
-            setPage(1);
-          }}
-          placeholder="Tìm theo tên, hãng, CPU..."
-          className="h-10 w-full rounded-lg border border-line px-3 text-sm outline-none focus:border-green"
-        />
-        <div className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* 5 thẻ lọc nhanh theo trạng thái kho */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        {[
+          { key: "all", label: "Tất cả", count: stockCounts.all, tone: "text-ink" },
+          { key: "con_hang", label: "Còn hàng", count: stockCounts.conHang, tone: "text-green-d" },
+          { key: "sap_ve", label: "Sắp về", count: stockCounts.sapVe, tone: "text-[#B8860B]" },
+          { key: "het_hang", label: "Hết hàng", count: stockCounts.hetHang, tone: "text-sale" },
+          { key: "hidden", label: "Đang ẩn", count: stockCounts.hidden, tone: "text-muted" },
+        ].map((item) => {
+          const active = stock === item.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => {
+                setStock(item.key);
+                setPage(1);
+              }}
+              className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-left transition ${
+                active
+                  ? "border-green bg-green-tint/70 shadow-sm ring-1 ring-green/20"
+                  : "border-line bg-white hover:border-green/40"
+              }`}
+            >
+              <span className="text-[12.5px] font-semibold text-ink-2">
+                {item.label}
+              </span>
+              <span className={`text-[18px] font-extrabold tabular-nums ${item.tone}`}>
+                {item.count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Tìm kiếm + lọc hãng / tình trạng */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-line/90 bg-white p-4 shadow-card">
+        <div className="relative">
+          <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          <input
+            value={q}
+            onChange={(e) => {
+              setQ(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Tìm nhanh theo tên máy, hãng, CPU, RAM..."
+            className="h-10 w-full rounded-xl border border-line bg-bg/40 pl-10 pr-3 text-sm outline-none transition focus:border-green focus:bg-white"
+          />
+        </div>
+        <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {["Tất cả", ...brands].map((b) => (
             <button
               key={b}
               type="button"
               onClick={() => {
                 setBrand(b);
-                setSeries("Tất cả"); // đổi hãng -> bỏ lọc dòng máy cũ
+                setSeries("Tất cả");
                 setPage(1);
               }}
               className={chip(brand === b)}
@@ -232,7 +333,7 @@ export function ProductAdminList({
               {b}
             </button>
           ))}
-          <span className="mx-1 w-px shrink-0 bg-line" />
+          <span className="mx-1 h-5 w-px shrink-0 bg-line" />
           {["Tất cả", "Cũ", "Mới"].map((c) => (
             <button
               key={c}
@@ -248,10 +349,9 @@ export function ProductAdminList({
           ))}
         </div>
 
-        {/* Lọc theo DÒNG MÁY — hiện khi đã chọn 1 hãng có dòng máy */}
         {brandSeries.length > 0 && (
-          <div className="flex items-center gap-2 overflow-x-auto border-t border-line pt-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <span className="shrink-0 text-[11.5px] font-semibold uppercase tracking-wide text-muted">
+          <div className="flex items-center gap-2 overflow-x-auto border-t border-line pt-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <span className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-muted">
               Dòng máy
             </span>
             {["Tất cả", ...brandSeries.map((s) => s.slug)].map((slug) => {
@@ -277,131 +377,203 @@ export function ProductAdminList({
         )}
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-line bg-white shadow-sm">
-        <table className="w-full min-w-[940px] text-left text-[13.5px]">
+      {/* Bảng sản phẩm */}
+      <div className="overflow-x-auto rounded-2xl border border-line/90 bg-white shadow-card">
+        <table className="w-full min-w-[1040px] text-left text-[13.5px]">
           <thead>
-            <tr className="border-b border-line bg-bg text-[12.5px] uppercase tracking-wide text-muted">
-              <th className="w-16 px-3 py-3 text-center font-semibold">STT</th>
-              <th className="w-14 px-2 py-3 font-semibold">Hình</th>
-              <th className="px-4 py-3 font-semibold">Tên sản phẩm</th>
-              <th className="px-4 py-3 font-semibold">Giá</th>
-              <th className="px-3 py-3 text-center font-semibold">Nổi bật</th>
-              <th className="px-3 py-3 text-center font-semibold">Hiển thị</th>
-              <th className="px-3 py-3 text-center font-semibold">Lượt xem</th>
-              <th className="px-4 py-3 font-semibold">Người thêm / sửa</th>
-              <th className="px-4 py-3 text-right font-semibold">Thao tác</th>
+            <tr className="border-b border-line bg-bg/70 text-[11.5px] uppercase tracking-wider text-muted">
+              <th className="w-16 px-3 py-3 text-center font-bold">STT</th>
+              <th className="w-14 px-2 py-3 font-bold">Hình</th>
+              <th className="px-4 py-3 font-bold">Sản phẩm &amp; Cấu hình</th>
+              <th className="w-40 px-4 py-3 font-bold">Giá bán</th>
+              <th className="w-36 px-3 py-3 font-bold">Kho hàng</th>
+              <th className="px-3 py-3 text-center font-bold">Nổi bật</th>
+              <th className="px-3 py-3 text-center font-bold">Hiển thị</th>
+              <th className="px-3 py-3 text-center font-bold">Lượt xem</th>
+              <th className="px-4 py-3 text-right font-bold">Thao tác</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-line">
             {shown.length === 0 ? (
               <tr>
-                <td colSpan={9} className="px-4 py-10 text-center text-muted">
-                  Không có sản phẩm phù hợp.
+                <td colSpan={9} className="px-4 py-12 text-center text-muted">
+                  Không có sản phẩm phù hợp với bộ lọc hiện tại.
                 </td>
               </tr>
             ) : (
-              shown.map((p) => (
-                <tr
-                  key={p.id}
-                  className={`border-b border-line last:border-0 hover:bg-bg/60 ${
-                    p.active ? "" : "bg-[#FBFBFA] opacity-60"
-                  }`}
-                >
-                  {/* STT sửa nhanh */}
-                  <td className="px-3 py-3 text-center">
-                    <input
-                      type="number"
-                      defaultValue={p.sort}
-                      onBlur={(e) => {
-                        const v = Number(e.target.value);
-                        if (Number.isFinite(v) && v !== p.sort)
-                          quick(p.id, { sort: v });
-                      }}
-                      className="h-8 w-14 rounded-lg border border-line px-1.5 text-center text-[13px] outline-none focus:border-green"
-                    />
-                  </td>
-                  {/* Ảnh thu nhỏ */}
-                  <td className="px-2 py-2">
-                    <div className="relative h-11 w-11 overflow-hidden rounded-lg bg-[#F5F7F5]">
-                      {p.image && (
-                        <Image
-                          src={p.image}
-                          alt=""
-                          fill
-                          sizes="44px"
-                          loading="eager"
-                          className="object-contain"
-                        />
+              shown.map((p) => {
+                const st = p.stockStatus || "con_hang";
+                const specs = [p.cpu, p.ram, p.storage].filter(Boolean).join(" · ");
+                return (
+                  <tr
+                    key={p.id}
+                    className={`transition hover:bg-green-tint/25 ${
+                      p.active ? "" : "bg-[#FAFAFA] opacity-60"
+                    }`}
+                  >
+                    <td className="px-3 py-3 text-center">
+                      <input
+                        type="number"
+                        defaultValue={p.sort}
+                        onBlur={(e) => {
+                          const v = Number(e.target.value);
+                          if (Number.isFinite(v) && v !== p.sort)
+                            quick(p.id, { sort: v }, "Đã đổi STT");
+                        }}
+                        className="h-8 w-14 rounded-lg border border-line bg-white px-1.5 text-center text-[13px] outline-none focus:border-green"
+                      />
+                    </td>
+                    <td className="px-2 py-2.5">
+                      <div className="relative h-12 w-12 overflow-hidden rounded-xl border border-line/70 bg-white">
+                        {p.image ? (
+                          <Image
+                            src={p.image}
+                            alt={p.name}
+                            fill
+                            sizes="48px"
+                            loading="eager"
+                            className="object-contain p-0.5"
+                          />
+                        ) : (
+                          <ProductImage
+                            accent={p.accent ?? "dark"}
+                            uid={`adm-${p.slug}`}
+                          />
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="font-semibold text-ink">{p.name}</div>
+                      {specs && (
+                        <p className="mt-0.5 truncate text-[12px] text-muted">
+                          {specs}
+                        </p>
                       )}
-                    </div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="font-medium text-ink">{p.name}</div>
-                  </td>
-                  <td className="px-4 py-3 font-semibold text-sale">
-                    {formatPrice(p.price)}
-                  </td>
-                  {/* Nổi bật toggle */}
-                  <td className="px-3 py-3 text-center">
-                    <input
-                      type="checkbox"
-                      checked={p.isFeatured}
-                      onChange={(e) =>
-                        quick(p.id, { isFeatured: e.target.checked })
-                      }
-                      aria-label="Nổi bật"
-                      className="h-[18px] w-[18px] cursor-pointer accent-green"
-                    />
-                  </td>
-                  {/* Hiển thị toggle */}
-                  <td className="px-3 py-3 text-center">
-                    <input
-                      type="checkbox"
-                      checked={p.active}
-                      onChange={(e) => quick(p.id, { active: e.target.checked })}
-                      aria-label="Hiển thị"
-                      className="h-[18px] w-[18px] cursor-pointer accent-green"
-                    />
-                  </td>
-                  {/* Lượt xem */}
-                  <td className="px-3 py-3 text-center tabular-nums text-ink-2">
-                    {p.views.toLocaleString("vi-VN")}
-                  </td>
-                  <td className="px-4 py-3 text-[12.5px] text-ink-2">
-                    {p.updatedBy || <span className="text-muted">—</span>}
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center justify-end gap-1.5">
-                      <Link
-                        href={`/${p.slug}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        title="Xem trang sản phẩm"
-                        className="flex h-8 items-center rounded-lg border border-line px-2 text-[12px] text-ink-2 transition hover:border-green hover:text-green-d"
+                    </td>
+
+                    {/* Sửa giá trực tiếp ngay tại dòng */}
+                    <td className="px-4 py-3">
+                      {editingPriceId === p.id ? (
+                        <input
+                          autoFocus
+                          value={priceDraft}
+                          onChange={(e) => setPriceDraft(e.target.value)}
+                          onBlur={() => commitPrice(p)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") commitPrice(p);
+                            if (e.key === "Escape") setEditingPriceId(null);
+                          }}
+                          className="h-8 w-32 rounded-lg border border-green bg-white px-2 text-[13px] font-bold text-sale outline-none ring-2 ring-green/15"
+                        />
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => startEditPrice(p)}
+                          title="Bấm để sửa giá nhanh"
+                          className="group/p inline-flex items-center gap-1 rounded-lg px-2 py-1 font-bold text-sale transition hover:bg-sale/5"
+                        >
+                          <span>{formatPrice(p.price)}</span>
+                          <span className="text-[11px] text-muted opacity-0 transition group-hover/p:opacity-100">
+                            ✎
+                          </span>
+                        </button>
+                      )}
+                    </td>
+
+                    {/* Đổi nhanh trạng thái kho */}
+                    <td className="px-3 py-3">
+                      <select
+                        value={st}
+                        aria-label={`Trạng thái kho của ${p.name}`}
+                        onChange={(e) =>
+                          quick(
+                            p.id,
+                            { stockStatus: e.target.value },
+                            "Đã đổi trạng thái kho",
+                          )
+                        }
+                        className={`h-8 cursor-pointer rounded-full border px-2.5 text-[12px] font-semibold outline-none transition ${
+                          STOCK_STYLE[st] ?? STOCK_STYLE.con_hang
+                        }`}
                       >
-                        Xem
-                      </Link>
-                      <Link
-                        href={`/admin/san-pham/${p.id}?back=${encodeURIComponent(listUrl)}`}
-                        onClick={() => saveScroll(listUrl)}
-                        aria-label="Sửa"
-                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-ink-2 transition hover:border-green hover:text-green-d"
-                      >
-                        <EditIcon className="h-4 w-4" />
-                      </Link>
-                      <button
-                        type="button"
-                        aria-label="Xoá"
-                        disabled={busy === p.id}
-                        onClick={() => remove(p)}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-ink-2 transition hover:border-sale hover:text-sale disabled:opacity-40"
-                      >
-                        <TrashIcon className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
+                        <option value="con_hang" className="bg-white text-ink">
+                          Còn hàng
+                        </option>
+                        <option value="sap_ve" className="bg-white text-ink">
+                          Sắp về
+                        </option>
+                        <option value="het_hang" className="bg-white text-ink">
+                          Hết hàng
+                        </option>
+                      </select>
+                    </td>
+
+                    <td className="px-3 py-3 text-center">
+                      <input
+                        type="checkbox"
+                        checked={p.isFeatured}
+                        onChange={(e) =>
+                          quick(
+                            p.id,
+                            { isFeatured: e.target.checked },
+                            e.target.checked ? "Đã ghim nổi bật" : "Đã bỏ nổi bật",
+                          )
+                        }
+                        aria-label="Nổi bật"
+                        className="h-[18px] w-[18px] cursor-pointer accent-green"
+                      />
+                    </td>
+                    <td className="px-3 py-3 text-center">
+                      <input
+                        type="checkbox"
+                        checked={p.active}
+                        onChange={(e) =>
+                          quick(
+                            p.id,
+                            { active: e.target.checked },
+                            e.target.checked ? "Đã bật hiển thị" : "Đã ẩn sản phẩm",
+                          )
+                        }
+                        aria-label="Hiển thị"
+                        className="h-[18px] w-[18px] cursor-pointer accent-green"
+                      />
+                    </td>
+                    <td className="px-3 py-3 text-center tabular-nums text-ink-2">
+                      {p.views.toLocaleString("vi-VN")}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <Link
+                          href={`/${p.slug}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          title="Xem trang sản phẩm"
+                          className="flex h-8 items-center rounded-lg border border-line bg-white px-2.5 text-[12px] font-medium text-ink-2 transition hover:border-green hover:text-green-d"
+                        >
+                          Xem ↗
+                        </Link>
+                        <Link
+                          href={`/admin/san-pham/${p.id}?back=${encodeURIComponent(listUrl)}`}
+                          onClick={() => saveScroll(listUrl)}
+                          aria-label="Sửa"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-white text-ink-2 transition hover:border-green hover:text-green-d"
+                        >
+                          <EditIcon className="h-4 w-4" />
+                        </Link>
+                        <button
+                          type="button"
+                          aria-label="Xoá"
+                          disabled={busy === p.id}
+                          onClick={() => remove(p)}
+                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-white text-ink-2 transition hover:border-sale hover:text-sale disabled:opacity-40"
+                        >
+                          <TrashIcon className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>
@@ -413,7 +585,7 @@ export function ProductAdminList({
             type="button"
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={cur === 1}
-            className="rounded-lg border border-line px-3 py-1.5 text-[13px] disabled:opacity-40"
+            className="rounded-xl border border-line bg-white px-3.5 py-1.5 text-[13px] font-medium disabled:opacity-40"
           >
             ← Trước
           </button>
@@ -424,10 +596,17 @@ export function ProductAdminList({
             type="button"
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
             disabled={cur === totalPages}
-            className="rounded-lg border border-line px-3 py-1.5 text-[13px] disabled:opacity-40"
+            className="rounded-xl border border-line bg-white px-3.5 py-1.5 text-[13px] font-medium disabled:opacity-40"
           >
             Sau →
           </button>
+        </div>
+      )}
+
+      {/* Toast thông báo lưu nhanh */}
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-50 rounded-xl bg-ink px-4 py-2.5 text-[13px] font-semibold text-white shadow-xl">
+          {toast}
         </div>
       )}
     </div>
