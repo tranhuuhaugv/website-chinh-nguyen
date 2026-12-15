@@ -289,11 +289,11 @@ const BATCHES: { id: string; fixes: Fix[] }[] = [
         fields: { color: "Xám" },
       },
       {
-        // Bản 40GB đã bán; bỏ ô "Core i7-1260P" trùng; ô Dung lượng ghi nhầm tên CPU.
+        // Bản 40GB đã bán; bỏ ô i7 bị trùng.
         slug: "lenovo-thinkpad-t14-gen-3-core-i7-1260p-ram-16gb-512gb-14-fhd",
-        fields: { capacity: "512GB" },
+        // Trang tự thêm ô đầu = cấu hình chính (nhãn lấy từ ô Dung lượng) -> options chỉ ghi bản phụ.
+        fields: { capacity: "i7-1260P - 16GB - 512GB" },
         options: [
-          { label: "i7-1260P - 16GB - 512GB", price: 16_490_000 },
           { label: "i5-1245U - 16GB - 256GB", price: 12_490_000 },
           { label: "i5-1245U - 16GB - 512GB", price: 13_490_000 },
         ],
@@ -304,6 +304,29 @@ const BATCHES: { id: string; fixes: Fix[] }[] = [
         name: "Lenovo Thinkpad T14 Gen 4 Core i7-1355U 16GB 512GB 14inch FHD+ Cảm ứng",
         fields: { color: "Xám" },
         replace: [[/non-?\s?touch/gi, "Touch"]],
+      },
+      {
+        // Ô đầu (i9 4K) trang tự thêm -> options chỉ còn bản i7.
+        slug: "dell-xps-15-7590-core-i7-9750h",
+        fields: { capacity: "i9-9980HK - 4K Touch" },
+        options: [{ label: "i7-9750H - FHD", price: 12_490_000 }],
+      },
+      { slug: "dell-vostro-5625-ryzen-5-5625u-ram-16gb-ssd-512gb-14-inch-fhd", price: 11_990_000 },
+      // Kho SL 0 hoặc không còn máy.
+      OUT("dell-latitude-e7390-core-i5-8350u-ram-8gb-ssd-256gb-133inch-fhd"),
+      OUT("dell-latitude-5510-core-i5-10310u-ram-8gb-ssd-256gb-156-inch-fhd"),
+      OUT("dell-inspiron-5510-core-i5-11320h"),
+      {
+        // Kho ghi "tạm chưa bán", không có bản GTX 1650.
+        slug: "asus-tuf-gaming-f15-fx506-core-i5-11400h-16gb-512gb-rtx-2050-4gb-156-144hz",
+        stockStatus: "sap_ve",
+        options: null,
+      },
+      {
+        // Kho: Ultra 5 125U.
+        slug: "hp-probook-460-g11-ultra-5-125h-ram-8gb-ssd-256gb-16-fhd",
+        name: "HP ProBook 460 G11 Ultra 5 125U RAM 8GB SSD 256GB 16'' FHD",
+        replace: [[/125H/g, "125U"]],
       },
     ],
   },
