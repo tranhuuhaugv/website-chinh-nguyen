@@ -161,7 +161,7 @@ export function ProductGalleryClient({
                 <div className="relative h-full w-full overflow-hidden rounded-lg">
                   <Image
                     src={src}
-                    alt=""
+                    alt={`${name} — ảnh ${i + 1}`}
                     fill
                     sizes="76px"
                     className="object-contain"

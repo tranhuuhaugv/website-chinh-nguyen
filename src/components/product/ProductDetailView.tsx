@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/Breadcrumb";
+import { BlogCard } from "@/components/blog/BlogCard";
 import { Container } from "@/components/Container";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -27,16 +29,16 @@ import { SITE } from "@/lib/site";
 import {
   getProductBySlug,
   getProductVariants,
+  getRelatedPostsForProduct,
   getRelatedProducts,
+  getSeriesCategories,
   getStores,
 } from "@/lib/data";
 import type { Product } from "@/lib/types";
 import { buildDescription, buildSpecGroups } from "@/lib/product-content";
 import { richTextToText } from "@/lib/rich-text";
 import { formatPrice } from "@/lib/format";
-
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://laptopchinhnguyen.com.vn";
+import { ORG_ID, SITE_URL, safeJsonLd, toAbsoluteUrl } from "@/lib/seo";
 
 // Tình trạng hàng -> schema.org availability (phải khớp với nội dung trang).
 const SCHEMA_AVAILABILITY: Record<string, string> = {
@@ -56,8 +58,8 @@ export function buildProductMetadata(product: Product): Metadata {
         : ""
     } tại Laptop Chính Nguyễn (Đà Nẵng). ${
       used
-        ? "Máy đã qua sử dụng, kiểm tra kỹ, bảo hành 12 tháng, dùng thử 15 ngày."
-        : "Máy mới nguyên seal, bảo hành chính hãng, giao nhanh toàn quốc."
+        ? "Bảo hành CHIP-RAM-SSD 12 tháng, phần cứng lỗi 1 đổi 1 03 tháng, 15–20 ngày đầu đổi mẫu mới không mất phí, vệ sinh & cài phần mềm trọn đời."
+        : "Máy mới nguyên seal, bảo hành CHIP-RAM-SSD 12 tháng, phần cứng 1 đổi 1 03 tháng, vệ sinh & phần mềm trọn đời."
     }`;
   // Admin nhập Meta title thì dùng; không thì gắn từ khoá địa phương vào tên máy.
   const title =
@@ -130,10 +132,12 @@ export async function ProductDetailView({ slug }: { slug: string }) {
     product.options && product.options.length > 0
       ? [{ label: capLabel || "Mặc định", price: product.price }, ...product.options]
       : [];
-  const [related, variants, stores] = await Promise.all([
+  const [related, variants, stores, allSeries, relatedPosts] = await Promise.all([
     getRelatedProducts(product, 12),
     getProductVariants(product),
     getStores(),
+    getSeriesCategories(),
+    getRelatedPostsForProduct(product, 3),
   ]);
 
   const url = `${SITE_URL}/${product.slug}`;
@@ -142,9 +146,34 @@ export async function ProductDetailView({ slug }: { slug: string }) {
   const ownDescription = product.description ?? "";
   const ldDescription =
     richTextToText(ownDescription).slice(0, 300) || description[0].paragraphs[0];
-  const brandUrl = `${SITE_URL}/${product.brand.toLowerCase()}`;
-  const brandHref = `/${product.brand.toLowerCase()}`;
+  const brandSlug = product.brand.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const brandUrl = `${SITE_URL}/${brandSlug}`;
+  const brandHref = `/${brandSlug}`;
+  const seriesObj = product.series
+    ? allSeries.find((s) => s.slug === product.series) ?? null
+    : null;
+  const priceLandingHref =
+    product.price < 10_000_000
+      ? { href: "/laptop-duoi-10-trieu", label: "Laptop dưới 10 triệu Đà Nẵng" }
+      : product.price < 15_000_000
+        ? { href: "/laptop-10-den-15-trieu", label: "Laptop 10–15 triệu Đà Nẵng" }
+        : product.price < 20_000_000
+          ? { href: "/laptop-15-den-20-trieu", label: "Laptop 15–20 triệu Đà Nẵng" }
+          : { href: "/laptop-tren-20-trieu", label: "Laptop trên 20 triệu Đà Nẵng" };
+  const quickCategoryLinks: { href: string; label: string }[] = [
+    { href: brandHref, label: `Laptop ${product.brand} Đà Nẵng` },
+    ...(seriesObj
+      ? [{ href: `/${seriesObj.slug}`, label: seriesObj.name }]
+      : []),
+    {
+      href: isUsed ? "/laptop-cu" : "/laptop-moi",
+      label: isUsed ? "Laptop cũ Like New Đà Nẵng" : "Laptop mới chính hãng Đà Nẵng",
+    },
+    priceLandingHref,
+    { href: "/he-thong-cua-hang", label: "Xem máy tại cửa hàng Đà Nẵng" },
+  ];
 
+  const priceValidUntil = `${new Date().getFullYear()}-12-31`;
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -155,7 +184,7 @@ export async function ProductDetailView({ slug }: { slug: string }) {
         category: `Laptop ${product.brand}`,
         sku: product.id,
         ...(product.images?.length
-          ? { image: product.images.map((i) => `${SITE_URL}${i}`) }
+          ? { image: product.images.map(toAbsoluteUrl) }
           : {}),
         description: ldDescription,
         // Chỉ khai báo đánh giá khi có đánh giá thật — rating mặc định 5 với
@@ -173,13 +202,35 @@ export async function ProductDetailView({ slug }: { slug: string }) {
           "@type": "Offer",
           price: product.price,
           priceCurrency: "VND",
+          priceValidUntil,
           availability: SCHEMA_AVAILABILITY[product.stockStatus ?? "con_hang"] ??
             "https://schema.org/InStock",
           itemCondition: isUsed
             ? "https://schema.org/UsedCondition"
             : "https://schema.org/NewCondition",
           url,
-          seller: { "@type": "Organization", name: "Laptop Chính Nguyễn" },
+          seller: {
+            "@type": "Organization",
+            "@id": ORG_ID,
+            name: SITE.name,
+            url: SITE_URL,
+          },
+          hasMerchantReturnPolicy: {
+            "@type": "MerchantReturnPolicy",
+            applicableCountry: "VN",
+            returnPolicyCategory:
+              "https://schema.org/MerchantReturnFiniteReturnWindow",
+            merchantReturnDays: 20,
+            returnMethod: "https://schema.org/ReturnInStore",
+            returnFees: "https://schema.org/FreeReturn",
+          },
+          shippingDetails: {
+            "@type": "OfferShippingDetails",
+            shippingDestination: {
+              "@type": "DefinedRegion",
+              addressCountry: "VN",
+            },
+          },
         },
       },
       {
@@ -192,7 +243,22 @@ export async function ProductDetailView({ slug }: { slug: string }) {
             name: product.brand,
             item: brandUrl,
           },
-          { "@type": "ListItem", position: 3, name: product.name, item: url },
+          ...(seriesObj
+            ? [
+                {
+                  "@type": "ListItem",
+                  position: 3,
+                  name: seriesObj.name,
+                  item: `${SITE_URL}/${seriesObj.slug}`,
+                },
+              ]
+            : []),
+          {
+            "@type": "ListItem",
+            position: seriesObj ? 4 : 3,
+            name: product.name,
+            item: url,
+          },
         ],
       },
     ],
@@ -212,7 +278,7 @@ export async function ProductDetailView({ slug }: { slug: string }) {
       <ProductOptionProvider options={configOptions} basePrice={product.price}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
       <Header />
       <main className="py-6 max-lg:pb-24">
@@ -221,6 +287,9 @@ export async function ProductDetailView({ slug }: { slug: string }) {
             items={[
               { label: "Trang chủ", href: "/" },
               { label: product.brand, href: brandHref },
+              ...(seriesObj
+                ? [{ label: seriesObj.name, href: `/${seriesObj.slug}` }]
+                : []),
               { label: product.name },
             ]}
           />
@@ -258,8 +327,8 @@ export async function ProductDetailView({ slug }: { slug: string }) {
                 </span>
                 <span className="text-muted">
                   {isUsed
-                    ? "Đã kiểm tra kỹ · Bảo hành 12 tháng"
-                    : "Máy mới · Bảo hành chính hãng 12 tháng"}
+                    ? "CHIP·RAM·SSD 12 tháng · 1 đổi 1 phần cứng 03 tháng · Đổi mẫu 15–20 ngày"
+                    : "Máy mới · CHIP·RAM·SSD 12 tháng · Vệ sinh & phần mềm trọn đời"}
                 </span>
               </div>
 
@@ -448,6 +517,40 @@ export async function ProductDetailView({ slug }: { slug: string }) {
                   </div>
                 ))}
               </FlashSlider>
+            </section>
+          )}
+
+          {/* Liên kết nội bộ sang danh mục cùng hãng / dòng máy / tầm giá tại Đà Nẵng */}
+          <section className="mt-8 rounded-2xl border border-line bg-white p-5">
+            <h2 className="mb-3 text-[15px] font-bold text-ink">
+              Khám phá thêm danh mục liên quan
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {quickCategoryLinks.map((c) => (
+                <Link
+                  key={c.href}
+                  href={c.href}
+                  className="rounded-full border border-line bg-bg/50 px-3.5 py-1.5 text-[13px] font-medium text-ink-2 transition hover:border-green hover:bg-green-tint/50 hover:text-green-d"
+                >
+                  {c.label}
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          {/* Bài viết tư vấn liên quan (Internal Linking Sản phẩm -> Blog) */}
+          {relatedPosts.length > 0 && (
+            <section className="mt-10">
+              <SectionHead
+                title="Bài viết tư vấn liên quan"
+                moreHref="/blog"
+                moreLabel="Xem tất cả bài viết"
+              />
+              <div className="grid grid-cols-3 gap-5 max-[900px]:grid-cols-2 max-[520px]:grid-cols-1">
+                {relatedPosts.map((post) => (
+                  <BlogCard key={post.slug} post={post} />
+                ))}
+              </div>
             </section>
           )}
 

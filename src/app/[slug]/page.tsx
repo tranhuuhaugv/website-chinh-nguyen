@@ -15,10 +15,11 @@ import {
   getCategorySeo,
   getProductBySlug,
 } from "@/lib/data";
+import { PRICE_LANDINGS, getPriceLandingBySlug } from "@/lib/price-landings";
 import type { RawParams } from "@/lib/product-query";
 
-// Route GỐC: URL rút gọn không tiền tố. 1 slug có thể là DANH MỤC (hãng / dòng
-// máy / nhu cầu / loại) hoặc SẢN PHẨM. Ưu tiên danh mục trước, rồi sản phẩm.
+// Route GỐC: URL rút gọn không tiền tố. 1 slug có thể là TRANG TẦM GIÁ SEO,
+// DANH MỤC (hãng / dòng máy / nhu cầu / loại) hoặc SẢN PHẨM.
 // Link cũ /san-pham/<slug> & /danh-muc/<slug> được 301 về đây (next.config.mjs).
 export const revalidate = 3600;
 
@@ -27,7 +28,11 @@ export async function generateStaticParams() {
     getAllProductSlugs(),
     getCategories(),
   ]);
-  const all = new Set<string>([...productSlugs, ...cats.map((c) => c.slug)]);
+  const all = new Set<string>([
+    ...productSlugs,
+    ...cats.map((c) => c.slug),
+    ...PRICE_LANDINGS.map((p) => p.slug),
+  ]);
   return Array.from(all).map((slug) => ({ slug }));
 }
 
@@ -39,6 +44,10 @@ export async function generateMetadata({
   searchParams: RawParams;
 }): Promise<Metadata> {
   const slug = params.slug;
+  const priceLanding = getPriceLandingBySlug(slug);
+  if (priceLanding) {
+    return buildCategoryMetadata(null, slug, null, searchParams, priceLanding);
+  }
   const [category, brand] = await Promise.all([
     getCategorySeo(slug),
     getBrandBySlug(slug),
@@ -59,6 +68,16 @@ export default async function SlugPage({
   searchParams: RawParams;
 }) {
   const slug = params.slug;
+  const priceLanding = getPriceLandingBySlug(slug);
+  if (priceLanding) {
+    return (
+      <CategoryView
+        slug={slug}
+        searchParams={searchParams}
+        priceLanding={priceLanding}
+      />
+    );
+  }
   const [category, brand] = await Promise.all([
     getCategorySeo(slug),
     getBrandBySlug(slug),

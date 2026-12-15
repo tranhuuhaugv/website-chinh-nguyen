@@ -44,23 +44,28 @@ export function HeroSlider({
             style={{ transform: `translateX(-${index * 100}%)` }}
           >
             {useImages
-              ? imageSlides.map((b, i) => (
-                  <Link
-                    key={i}
-                    href={b.href}
-                    aria-label={`Banner ${i + 1}`}
-                    className="relative block h-full w-full shrink-0"
-                  >
-                    <Image
-                      src={b.image}
-                      alt=""
-                      fill
-                      sizes="(max-width: 900px) 100vw, 1200px"
-                      className="object-cover"
-                      priority={i === 0}
-                    />
-                  </Link>
-                ))
+              ? imageSlides.map((b, i) => {
+                  const altText =
+                    b.alt ||
+                    `Laptop Đà Nẵng chính hãng giá tốt tại Laptop Chính Nguyễn — Ưu đãi ${i + 1}`;
+                  return (
+                    <Link
+                      key={i}
+                      href={b.href}
+                      aria-label={altText}
+                      className="relative block h-full w-full shrink-0"
+                    >
+                      <Image
+                        src={b.image}
+                        alt={altText}
+                        fill
+                        sizes="(max-width: 900px) 100vw, 1200px"
+                        className="object-cover"
+                        priority={i === 0}
+                      />
+                    </Link>
+                  );
+                })
               : slides.map((slide) => (
                   <Link
                     key={slide.id}

@@ -79,14 +79,18 @@ export function PromoBox({ gift }: { gift?: string }) {
   }
   rows.push(
     <>
-      Bảo hành <b className="text-ink">12 tháng</b> + kiểm tra máy trực tiếp khi
-      nhận.
+      Bảo hành <b className="text-ink">CHIP - RAM - SSD</b> theo máy{" "}
+      <b className="text-ink">12 tháng</b>.
     </>,
     <>
-      <b className="text-ink">Dùng thử 15 ngày</b>, 1 đổi 1.
+      Bảo hành <b className="text-ink">PHẦN CỨNG lỗi 1 đổi 1 trong 03 tháng</b>.
     </>,
     <>
-      <b className="text-ink">Miễn phí</b> cài đặt phần mềm &amp; vệ sinh máy.
+      <b className="text-ink">15–20 ngày đầu</b> sử dụng không ưng ý đổi mẫu mới{" "}
+      — <b className="text-ink">KHÔNG mất phí</b>.
+    </>,
+    <>
+      Hỗ trợ <b className="text-ink">vệ sinh máy và cài đặt phần mềm trọn đời</b>.
     </>,
   );
 

@@ -12,14 +12,26 @@ import {
 type IconType = ComponentType<SVGProps<SVGSVGElement>>;
 
 const ITEMS: { icon: IconType; title: string; desc: string }[] = [
-  { icon: ShieldIcon, title: "100% chính hãng", desc: "Nguyên seal, đủ VAT" },
-  { icon: TruckIcon, title: "Giao nhanh 2h", desc: "Nội thành miễn phí" },
   {
     icon: WarrantyIcon,
-    title: "Bảo hành 12 tháng",
-    desc: "Dùng thử 15 ngày",
+    title: "CHIP · RAM · SSD 12 tháng",
+    desc: "Phần cứng 1 đổi 1 trong 03 tháng",
   },
-  { icon: InstallmentIcon, title: "Hỗ trợ trả góp", desc: "Duyệt trong 15 phút" },
+  {
+    icon: ShieldIcon,
+    title: "Đổi mẫu 15–20 ngày đầu",
+    desc: "Không ưng ý đổi mới KHÔNG mất phí",
+  },
+  {
+    icon: TruckIcon,
+    title: "Vệ sinh & phần mềm trọn đời",
+    desc: "Giao nội thành 2h · ship toàn quốc",
+  },
+  {
+    icon: InstallmentIcon,
+    title: "Hỗ trợ trả góp · Thu cũ",
+    desc: "Duyệt hồ sơ nhanh trong 15 phút",
+  },
 ];
 
 export function TrustBar() {

@@ -22,17 +22,21 @@ import {
   type CategorySeo,
 } from "@/lib/data";
 import type { RawParams } from "@/lib/product-query";
-
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://laptopchinhnguyen.com.vn";
+import { CATEGORY_SEO_DEFAULTS } from "@/lib/category-seo-content";
+import {
+  PRICE_LANDINGS,
+  matchesPriceLanding,
+  type PriceLanding,
+} from "@/lib/price-landings";
+import { SITE_URL, safeJsonLd } from "@/lib/seo";
 
 // Metadata trang danh mục/hãng (route gốc /[slug] gọi khi slug là danh mục).
 // Title mặc định nhắm từ khoá địa phương: trang hãng / dòng máy -> "Laptop Dell
-// cũ, mới giá tốt tại Đà Nẵng"; danh mục khác -> "<tên> giá tốt tại Đà Nẵng".
+// Đà Nẵng cũ, mới giá tốt"; danh mục khác -> "<tên> Đà Nẵng giá tốt".
 function defaultCategoryTitle(name: string, isBrandLike: boolean): string {
-  if (!isBrandLike) return `${name} giá tốt tại Đà Nẵng`;
+  if (!isBrandLike) return `${name} Đà Nẵng giá tốt, bảo hành 12 tháng`;
   const prefix = /laptop|macbook/i.test(name) ? "" : "Laptop ";
-  return `${prefix}${name} cũ, mới giá tốt tại Đà Nẵng`;
+  return `${prefix}${name} Đà Nẵng cũ, mới chính hãng giá tốt`;
 }
 
 export function buildCategoryMetadata(
@@ -40,17 +44,25 @@ export function buildCategoryMetadata(
   slug: string,
   brand: string | null,
   searchParams: RawParams,
+  priceLanding?: PriceLanding | null,
 ): Metadata {
-  const name = category?.name ?? brand ?? "Danh mục sản phẩm";
+  const defaultPack = CATEGORY_SEO_DEFAULTS[slug];
+  const name = priceLanding?.name ?? category?.name ?? brand ?? "Danh mục sản phẩm";
   const isBrandLike = !!brand || normGroup(category?.group) === "dong-may";
   const page = Number(searchParams.trang) > 1 ? Number(searchParams.trang) : 1;
-  const baseTitle = category?.metaTitle || defaultCategoryTitle(name, isBrandLike);
+  const baseTitle =
+    priceLanding?.metaTitle ||
+    category?.metaTitle ||
+    defaultPack?.metaTitle ||
+    defaultCategoryTitle(name, isBrandLike);
   const title = page > 1 ? `${baseTitle} - Trang ${page}` : baseTitle;
   const label =
     isBrandLike && !/laptop|macbook/i.test(name) ? `laptop ${name}` : name;
   const description =
+    priceLanding?.metaDescription ||
     category?.metaDescription ||
-    `Mua ${label} tại Đà Nẵng giá tốt ở Laptop Chính Nguyễn: máy mới & like new kiểm tra kỹ, bảo hành 12 tháng, hỗ trợ trả góp, giao nhanh toàn quốc.`;
+    defaultPack?.metaDescription ||
+    `Mua ${label} tại Đà Nẵng giá tốt ở Laptop Chính Nguyễn: bảo hành CHIP-RAM-SSD 12 tháng, phần cứng lỗi 1 đổi 1 03 tháng, 15–20 ngày đầu đổi mẫu không mất phí, vệ sinh & cài phần mềm trọn đời.`;
   // Trang 2+ tự canonical về chính nó (có ?trang=); bộ lọc/sắp xếp -> về trang gốc.
   const url = `${SITE_URL}/${slug}${page > 1 ? `?trang=${page}` : ""}`;
   return {
@@ -65,20 +77,24 @@ export function buildCategoryMetadata(
 export async function CategoryView({
   slug,
   searchParams,
+  priceLanding,
 }: {
   slug: string;
   searchParams: RawParams;
+  priceLanding?: PriceLanding | null;
 }) {
   const [category, brand, allProducts, allSeries, needs, nav] =
     await Promise.all([
-      getCategorySeo(slug),
-      getBrandBySlug(slug),
+      priceLanding ? Promise.resolve(null) : getCategorySeo(slug),
+      priceLanding ? Promise.resolve(null) : getBrandBySlug(slug),
       getAllProducts(),
       getSeriesCategories(),
       getNeeds(),
       getNavCategories(),
     ]);
-  const name = category?.name ?? brand ?? "Danh mục sản phẩm";
+  const defaultPack = CATEGORY_SEO_DEFAULTS[slug];
+  const name = priceLanding?.name ?? category?.name ?? brand ?? "Danh mục sản phẩm";
+  const heading = priceLanding?.h1 ?? name;
   const isSeriesPage = category?.group === "dong-may";
 
   const brandSlug = brand ? slug : isSeriesPage ? slug.split("-")[0] : null;
@@ -108,7 +124,11 @@ export async function CategoryView({
   // Mặc định RỖNG: danh mục chưa có quy tắc gắn sản phẩm (VD PC, màn hình, phụ
   // kiện) thì hiện rỗng, KHÔNG rơi vào "hiện tất cả sản phẩm" như trước.
   let baseProducts: typeof allProducts = [];
-  if (brand) {
+  if (priceLanding) {
+    baseProducts = allProducts.filter(
+      (p) => !p.category && matchesPriceLanding(p.price, priceLanding),
+    );
+  } else if (brand) {
     baseProducts = allProducts.filter((p) => p.brand === brand);
   } else if (normGroup(category?.group) === "dong-may") {
     baseProducts = allProducts.filter((p) => p.series === slug);
@@ -131,8 +151,16 @@ export async function CategoryView({
 
   const brands = Array.from(new Set(baseProducts.map((p) => p.brand)));
 
-  // Structured data: breadcrumb + FAQPage (chỉ khi admin có nhập FAQ).
-  const faq = category?.faq ?? [];
+  // Structured data: BreadcrumbList + CollectionPage/ItemList + FAQPage.
+  // Ưu tiên bài SEO / FAQ admin nhập trong DB; chưa nhập -> dùng bộ mặc định chuẩn Đà Nẵng.
+  const seoHtml =
+    priceLanding?.seoContent ||
+    category?.seoContent ||
+    defaultPack?.seoContent ||
+    "";
+  const faq =
+    priceLanding?.faq ??
+    (category?.faq?.length ? category.faq : defaultPack?.faq ?? []);
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -158,6 +186,21 @@ export async function CategoryView({
           },
         ],
       },
+      {
+        "@type": "CollectionPage",
+        name: `${name} tại Đà Nẵng`,
+        url: `${SITE_URL}/${slug}`,
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: baseProducts.length,
+          itemListElement: baseProducts.slice(0, 12).map((p, idx) => ({
+            "@type": "ListItem",
+            position: idx + 1,
+            name: p.name,
+            url: `${SITE_URL}/${p.slug}`,
+          })),
+        },
+      },
       ...(faq.length
         ? [
             {
@@ -178,7 +221,7 @@ export async function CategoryView({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          __html: safeJsonLd(jsonLd),
         }}
       />
       <Header />
@@ -203,7 +246,34 @@ export async function CategoryView({
               />
             </div>
           )}
-          <h1 className="mb-3 mt-3 text-[26px] font-bold text-ink">{name}</h1>
+          <h1 className="mb-3 mt-3 text-[26px] font-bold text-ink max-[640px]:text-[21px]">
+            {heading}
+          </h1>
+
+          {priceLanding && (
+            <div className="mb-5 flex flex-wrap gap-2">
+              {PRICE_LANDINGS.map((p) => {
+                const active = p.slug === slug;
+                return active ? (
+                  <span
+                    key={p.slug}
+                    aria-current="page"
+                    className="rounded-full border border-green bg-green-tint px-3.5 py-1.5 text-[13px] font-semibold text-green-d"
+                  >
+                    {p.name}
+                  </span>
+                ) : (
+                  <Link
+                    key={p.slug}
+                    href={`/${p.slug}`}
+                    className="rounded-full border border-line bg-white px-3.5 py-1.5 text-[13px] font-medium text-ink-2 transition hover:border-green hover:text-green-d"
+                  >
+                    {p.name}
+                  </Link>
+                );
+              })}
+            </div>
+          )}
 
           {slug === "pc" && (
             <Link
@@ -274,10 +344,10 @@ export async function CategoryView({
             needCategories={nav.needs}
           />
 
-          {category?.seoContent && (
+          {seoHtml && (
             <section
               className="rich-text mt-12 border-t border-line pt-8"
-              dangerouslySetInnerHTML={{ __html: category.seoContent }}
+              dangerouslySetInnerHTML={{ __html: seoHtml }}
             />
           )}
 

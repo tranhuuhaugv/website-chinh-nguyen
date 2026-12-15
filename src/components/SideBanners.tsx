@@ -121,7 +121,7 @@ export function SideBanners({
         <span className="relative block h-[430px] overflow-hidden rounded-xl shadow-lg">
           <Image
             src={images[0].image}
-            alt=""
+            alt={images[0].alt || `${left.title} — Laptop Chính Nguyễn Đà Nẵng`}
             fill
             sizes="150px"
             className="object-cover"
@@ -138,7 +138,7 @@ export function SideBanners({
         <span className="relative block h-[430px] overflow-hidden rounded-xl shadow-lg">
           <Image
             src={images[1].image}
-            alt=""
+            alt={images[1].alt || `${right.title} — Laptop Chính Nguyễn Đà Nẵng`}
             fill
             sizes="150px"
             className="object-cover"

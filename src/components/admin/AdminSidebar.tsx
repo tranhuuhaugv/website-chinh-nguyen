@@ -16,6 +16,7 @@ import {
   MenuIcon,
   SettingsIcon,
   TagIcon,
+  TrendUpIcon,
   UserIcon,
   UsersIcon,
 } from "@/components/icons";
@@ -53,6 +54,7 @@ const GROUPS: { title?: string; items: NavItem[] }[] = [
       { href: "/admin/trang-tinh", label: "Trang nội dung", icon: LayoutIcon },
       { href: "/admin/anh-khach-hang", label: "Ảnh khách hàng", icon: ImageIcon },
       { href: "/admin/anh-cua-hang", label: "Ảnh cửa hàng", icon: ImageIcon },
+      { href: "/admin/seo", label: "Kiểm tra SEO", icon: TrendUpIcon },
     ],
   },
   {

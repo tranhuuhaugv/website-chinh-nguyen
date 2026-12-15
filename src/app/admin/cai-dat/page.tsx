@@ -81,11 +81,40 @@ const CONTACTS: {
   },
 ];
 
+// Mã đo lường & marketing: GA4 / Google Tag Manager / Facebook Pixel.
+// Google Search Console đã xác minh sẵn nên không cần thêm ô ở đây.
+const TRACKING: {
+  key: string;
+  title: string;
+  desc: string;
+  placeholder: string;
+}[] = [
+  {
+    key: "ga4Id",
+    title: "Google Analytics 4 (Measurement ID)",
+    desc: "Theo dõi lưu lượng truy cập, nguồn khách từ Google và chuyển đổi (dạng G-XXXXXXXXXX). Để trống nếu chưa dùng.",
+    placeholder: "G-XXXXXXXXXX",
+  },
+  {
+    key: "gtmId",
+    title: "Google Tag Manager (Container ID)",
+    desc: "Quản lý tập trung các thẻ đo lường/quảng cáo (dạng GTM-XXXXXXX). Nếu đã gắn GA4 bên trong GTM thì để trống ô GA4 phía trên để tránh đếm trùng.",
+    placeholder: "GTM-XXXXXXX",
+  },
+  {
+    key: "fbPixelId",
+    title: "Facebook Pixel ID",
+    desc: "Đo lường chuyển đổi quảng cáo Facebook/Meta (chỉ nhập dãy số ID).",
+    placeholder: "123456789012345",
+  },
+];
+
 export default async function AdminSettingsPage() {
   const [
     toggleValues,
     contactValues,
     certValues,
+    trackingValues,
     bctImg,
     needs,
     flashStart,
@@ -94,6 +123,7 @@ export default async function AdminSettingsPage() {
       Promise.all(OPTIONS.map((o) => getSetting(o.key))),
       Promise.all(CONTACTS.map((c) => getSetting(c.key))),
       Promise.all(CERTS.map((c) => getSetting(c.key))),
+      Promise.all(TRACKING.map((t) => getSetting(t.key))),
       getSetting("bctImage"),
       getNeeds(),
       getSetting("flashSaleStart"),
@@ -186,6 +216,30 @@ export default async function AdminSettingsPage() {
                 settingKey={c.key}
                 initial={certValues[i] ?? ""}
                 placeholder={c.placeholder}
+              />
+            </div>
+          ))}
+        </section>
+      </div>
+
+      {/* Đo lường & Marketing (GA4 / GTM / Facebook Pixel) */}
+      <div>
+        <h2 className="mb-1 text-[15px] font-bold text-ink">
+          Đo lường &amp; Marketing (GA4 / GTM / Facebook Pixel)
+        </h2>
+        <p className="mb-3 text-[13px] text-muted">
+          Dán mã đo lường vào đây, script sẽ tự tải sau khi trang hiển thị xong
+          (không ảnh hưởng tốc độ tải trang).
+        </p>
+        <section className="flex flex-col gap-5 rounded-2xl border border-line bg-white p-5">
+          {TRACKING.map((t, i) => (
+            <div key={t.key}>
+              <b className="text-[14px] text-ink">{t.title}</b>
+              <p className="mb-2 mt-0.5 text-[12.5px] text-muted">{t.desc}</p>
+              <SettingInput
+                settingKey={t.key}
+                initial={trackingValues[i] ?? ""}
+                placeholder={t.placeholder}
               />
             </div>
           ))}

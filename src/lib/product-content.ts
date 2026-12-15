@@ -116,11 +116,11 @@ export function buildDescription(product: Product): DescSection[] {
   }
 
   sections.push({
-    heading: `Mua ${product.name} ở đâu?`,
+    heading: `Mua ${product.name} ở đâu tại Đà Nẵng?`,
     paragraphs: [
       used
-        ? `${product.name} đang có sẵn tại Laptop Chính Nguyễn — máy đã kiểm tra kỹ, bảo hành 12 tháng, hỗ trợ kỹ thuật tận nơi, cho dùng thử 15 ngày. Quý khách vui lòng liên hệ để được tư vấn tình trạng máy cụ thể.`
-        : `${product.name} đang có sẵn tại Laptop Chính Nguyễn với giá tốt, bảo hành chính hãng, giao nhanh toàn quốc và hỗ trợ kiểm tra máy khi nhận.`,
+        ? `${product.name} đang có sẵn tại Laptop Chính Nguyễn (Đà Nẵng) — bảo hành CHIP - RAM - SSD theo máy 12 tháng, bảo hành phần cứng lỗi 1 đổi 1 trong 03 tháng, 15–20 ngày đầu sử dụng không ưng ý đổi mẫu mới KHÔNG mất phí và hỗ trợ vệ sinh máy, cài đặt phần mềm trọn đời.`
+        : `${product.name} đang có sẵn tại Laptop Chính Nguyễn (Đà Nẵng) với giá tốt, bảo hành CHIP - RAM - SSD 12 tháng, phần cứng lỗi 1 đổi 1 trong 03 tháng, hỗ trợ vệ sinh máy & cài đặt phần mềm trọn đời và giao nhanh toàn quốc.`,
     ],
   });
 

@@ -7,6 +7,13 @@ import { PageArticle } from "@/components/static/PageArticle";
 import { INFO_PAGES } from "@/lib/policies";
 import { getAboutPhotos, getPolicyOverride } from "@/lib/data";
 import { SITE } from "@/lib/site";
+import {
+  ORG_ID,
+  SITE_URL,
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  safeJsonLd,
+} from "@/lib/seo";
 
 // Nội dung sửa được ở admin (Trang nội dung -> Giới thiệu). Ưu tiên bản DB,
 // chưa sửa thì dùng bản mặc định. ISR: tự làm mới khi admin lưu.
@@ -14,7 +21,11 @@ export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   const p = (await getPolicyOverride("gioi-thieu")) ?? INFO_PAGES["gioi-thieu"];
-  return { title: p.title, description: p.lead };
+  return buildPageMetadata({
+    title: p.title,
+    description: p.lead,
+    path: "/gioi-thieu",
+  });
 }
 
 export default async function AboutPage() {
@@ -23,9 +34,30 @@ export default async function AboutPage() {
     getAboutPhotos(),
   ]);
   const page = override ?? INFO_PAGES["gioi-thieu"];
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "AboutPage",
+        name: page.title,
+        description: page.lead,
+        url: `${SITE_URL}/gioi-thieu`,
+        mainEntity: { "@id": ORG_ID },
+      },
+      buildBreadcrumbJsonLd([
+        { name: "Trang chủ", path: "/" },
+        { name: "Giới thiệu", path: "/gioi-thieu" },
+      ]),
+    ],
+  };
 
   return (
-    <StaticPage
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
+      />
+      <StaticPage
       title={page.title}
       lead={page.lead}
       breadcrumb={[{ label: "Trang chủ", href: "/" }, { label: "Giới thiệu" }]}
@@ -71,6 +103,7 @@ export default async function AboutPage() {
           </div>
         </Band>
       )}
-    </StaticPage>
+      </StaticPage>
+    </>
   );
 }

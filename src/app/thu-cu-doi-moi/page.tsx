@@ -9,12 +9,18 @@ import {
   ShieldIcon,
   TruckIcon,
 } from "@/components/icons";
+import {
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  safeJsonLd,
+} from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Thu cũ đổi mới",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Thu cũ đổi mới Laptop Đà Nẵng — Trợ giá cao, định giá nhanh",
   description:
-    "Chương trình thu cũ đổi mới tại Laptop Chính Nguyễn — trợ giá tốt, định giá minh bạch, thủ tục nhanh gọn.",
-};
+    "Chương trình thu cũ đổi mới laptop tại Đà Nẵng ở Laptop Chính Nguyễn — định giá minh bạch, trợ giá tốt khi lên đời máy mới, thủ tục hoàn tất ngay trong ngày.",
+  path: "/thu-cu-doi-moi",
+});
 
 const STEPS = [
   {
@@ -60,8 +66,20 @@ const ACCEPTED = [
 ];
 
 export default function TradeInPage() {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    ...buildBreadcrumbJsonLd([
+      { name: "Trang chủ", path: "/" },
+      { name: "Thu cũ đổi mới", path: "/thu-cu-doi-moi" },
+    ]),
+  };
   return (
-    <StaticPage
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
+      />
+      <StaticPage
       title="Thu cũ đổi mới — lên đời dễ dàng"
       lead="Mang laptop cũ đến Chính Nguyễn, nhận trợ giá hấp dẫn và trừ thẳng vào giá máy mới. Định giá minh bạch, thủ tục nhanh gọn."
       breadcrumb={[
@@ -158,6 +176,7 @@ export default function TradeInPage() {
         </div>
       </Band>
 
-    </StaticPage>
+      </StaticPage>
+    </>
   );
 }

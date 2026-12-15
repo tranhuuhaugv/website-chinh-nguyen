@@ -9,19 +9,30 @@ import { FloatButtons } from "@/components/FloatButtons";
 import Image from "next/image";
 import { Band } from "@/components/static/Band";
 import { BlogCover, BlogImage } from "@/components/blog/BlogCard";
+import { ProductCard } from "@/components/ProductCard";
+import { SectionHead } from "@/components/SectionHead";
+import { CompareBar } from "@/components/compare/CompareBar";
+import { CompareProvider } from "@/components/compare/CompareContext";
 import { ClockIcon, PhoneIcon } from "@/components/icons";
 import { SITE } from "@/lib/site";
 import {
   getAllPostSlugs,
   getPostBySlug,
   getRelatedPosts,
+  getSuggestedProductsForPost,
 } from "@/lib/data";
 import { bocMucLuc } from "@/lib/rich-text";
+import {
+  ORG_ID,
+  SITE_URL,
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  parseVnDateToIso,
+  safeJsonLd,
+  toAbsoluteUrl,
+} from "@/lib/seo";
 
 export const revalidate = 3600;
-
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://laptopchinhnguyen.com.vn";
 
 export async function generateStaticParams() {
   const slugs = await getAllPostSlugs();
@@ -35,18 +46,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const post = await getPostBySlug(params.slug);
   if (!post) return { title: "Không tìm thấy bài viết" };
-  const url = `${SITE_URL}/blog/${post.slug}`;
-  return {
+  return buildPageMetadata({
     title: post.title,
     description: post.excerpt,
-    alternates: { canonical: url },
-    openGraph: {
-      title: post.title,
-      description: post.excerpt,
-      url,
-      type: "article",
-    },
-  };
+    path: `/blog/${post.slug}`,
+    type: "article",
+    images: post.image ? [post.image] : undefined,
+  });
 }
 
 export default async function BlogPostPage({
@@ -57,27 +63,64 @@ export default async function BlogPostPage({
   const post = await getPostBySlug(params.slug);
   if (!post) notFound();
 
-  const related = await getRelatedPosts(post);
+  const [related, suggestedProducts] = await Promise.all([
+    getRelatedPosts(post),
+    getSuggestedProductsForPost(post, 4),
+  ]);
 
   // Mục lục: bóc các tiêu đề trong bài + gắn id vào HTML để bấm nhảy tới.
   // HTML đã được lọc XSS ở tầng data (toRichHtml) + lúc lưu.
   const { html: noiDung, mucLuc: headings } = bocMucLuc(post.content);
 
+  const postUrl = `${SITE_URL}/blog/${post.slug}`;
+  const datePublished = parseVnDateToIso(post.date);
+  const imageUrl = post.image
+    ? toAbsoluteUrl(post.image)
+    : `${SITE_URL}/opengraph-image.png`;
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Article",
-    headline: post.title,
-    description: post.excerpt,
-    articleSection: post.tag,
-    url: `${SITE_URL}/blog/${post.slug}`,
-    publisher: { "@type": "Organization", name: "Laptop Chính Nguyễn" },
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        headline: post.title,
+        description: post.excerpt,
+        articleSection: post.tag,
+        inLanguage: "vi-VN",
+        url: postUrl,
+        mainEntityOfPage: { "@type": "WebPage", "@id": postUrl },
+        image: [imageUrl],
+        ...(datePublished
+          ? { datePublished, dateModified: datePublished }
+          : {}),
+        author: {
+          "@type": "Organization",
+          "@id": ORG_ID,
+          name: SITE.name,
+          url: SITE_URL,
+        },
+        publisher: {
+          "@type": "Organization",
+          "@id": ORG_ID,
+          name: SITE.name,
+          logo: {
+            "@type": "ImageObject",
+            url: `${SITE_URL}/logo_V1.png`,
+          },
+        },
+      },
+      buildBreadcrumbJsonLd([
+        { name: "Trang chủ", path: "/" },
+        { name: "Blog", path: "/blog" },
+        { name: post.title, path: `/blog/${post.slug}` },
+      ]),
+    ],
   };
 
   return (
-    <>
+    <CompareProvider>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
       <Header />
       <main>
@@ -258,6 +301,45 @@ export default async function BlogPostPage({
           </div>
         </Band>
 
+        {/* Laptop gợi ý phù hợp chủ đề bài viết (Internal Linking Blog -> Sản phẩm) */}
+        {suggestedProducts.length > 0 && (
+          <Band tone="tint">
+            <div className="mx-auto max-w-[1120px]">
+              <SectionHead
+                title="Laptop đang bán phù hợp tại Đà Nẵng"
+                moreHref="/san-pham"
+                moreLabel="Xem tất cả laptop"
+              />
+              <div className="grid grid-cols-4 gap-4 max-[960px]:grid-cols-2 max-[459px]:gap-2.5">
+                {suggestedProducts.map((p) => (
+                  <ProductCard key={p.id} product={p} showBuy={false} />
+                ))}
+              </div>
+              <div className="mt-6 flex flex-wrap items-center gap-2">
+                <span className="text-[12.5px] font-semibold text-muted">
+                  Khám phá nhanh:
+                </span>
+                {[
+                  { href: "/laptop-cu", label: "Laptop cũ Đà Nẵng" },
+                  { href: "/laptop-moi", label: "Laptop mới chính hãng" },
+                  { href: "/laptop-gaming", label: "Laptop Gaming" },
+                  { href: "/laptop-van-phong", label: "Laptop văn phòng" },
+                  { href: "/laptop-do-hoa", label: "Máy trạm - Đồ họa" },
+                  { href: "/he-thong-cua-hang", label: "Cửa hàng tại Đà Nẵng" },
+                ].map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="rounded-full border border-line bg-white px-3.5 py-1.5 text-[12.5px] font-medium text-ink-2 transition hover:border-green hover:text-green-d"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </Band>
+        )}
+
         {/* Bài viết liên quan cho màn hình hẹp (cột phải bị ẩn) */}
         {related.length > 0 && (
           <div className="hidden max-[1100px]:block">
@@ -299,6 +381,7 @@ export default async function BlogPostPage({
       </main>
       <Footer />
       <FloatButtons />
-    </>
+      <CompareBar />
+    </CompareProvider>
   );
 }

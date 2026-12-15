@@ -5,6 +5,9 @@ import { CartProvider } from "@/components/cart/CartContext";
 import { SiteSettingsProvider } from "@/components/SiteSettingsContext";
 import { VisitorTracker } from "@/components/VisitorTracker";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
+import { AnalyticsScripts } from "@/components/AnalyticsScripts";
+
+import { SITE_URL } from "@/lib/seo";
 
 // Font Inter TỰ HOST (không tải từ Google lúc build) -> deploy không phụ thuộc
 // mạng Google Fonts. Dùng font variable (1 file, đủ weight + subset vietnamese).
@@ -16,39 +19,41 @@ const inter = localFont({
 });
 
 const SITE_NAME = "Laptop Chính Nguyễn";
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://laptopchinhnguyen.com.vn";
+const DEFAULT_TITLE =
+  "Laptop Đà Nẵng Chính Hãng, Laptop Cũ Giá Tốt | Laptop Chính Nguyễn";
+const DEFAULT_DESCRIPTION =
+  "Cửa hàng laptop Đà Nẵng uy tín — Laptop Chính Nguyễn chuyên laptop cũ Like New & mới chính hãng. Bảo hành CHIP-RAM-SSD 12 tháng, phần cứng lỗi 1 đổi 1 trong 03 tháng, 15–20 ngày đầu không ưng ý đổi mẫu mới không mất phí, vệ sinh & phần mềm trọn đời.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} — Laptop chính hãng giá tốt tại Đà Nẵng`,
+    default: DEFAULT_TITLE,
     template: `%s | ${SITE_NAME}`,
   },
-  description:
-    "Cửa hàng laptop chính hãng tại Đà Nẵng. Hỗ trợ trả góp, bảo hành 12 tháng, giao nhanh toàn quốc. Dell, Asus, Acer, Lenovo, HP, MacBook giá tốt mỗi ngày.",
+  description: DEFAULT_DESCRIPTION,
   keywords: [
-    "laptop",
-    "laptop chính hãng",
     "laptop Đà Nẵng",
-    "laptop gaming",
-    "MacBook",
-    "hỗ trợ trả góp",
+    "mua laptop Đà Nẵng",
+    "laptop cũ Đà Nẵng",
+    "laptop chính hãng Đà Nẵng",
+    "cửa hàng laptop Đà Nẵng",
+    "laptop gaming Đà Nẵng",
+    "laptop văn phòng Đà Nẵng",
+    "MacBook Đà Nẵng",
+    "Laptop Chính Nguyễn",
   ],
   openGraph: {
     type: "website",
     locale: "vi_VN",
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: `${SITE_NAME} — Laptop chính hãng giá tốt`,
-    description:
-      "Laptop chính hãng, hỗ trợ trả góp, bảo hành 12 tháng, giao nhanh toàn quốc.",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} — Laptop chính hãng giá tốt`,
-    description:
-      "Laptop chính hãng, hỗ trợ trả góp, bảo hành 12 tháng, giao nhanh toàn quốc.",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
   },
 };
 
@@ -67,6 +72,7 @@ export default function RootLayout({
           </CartProvider>
         </SiteSettingsProvider>
         <VisitorTracker />
+        <AnalyticsScripts />
       </body>
     </html>
   );

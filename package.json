@@ -19,7 +19,8 @@
     "db:products-no-image": "tsx prisma/products-no-image.ts",
     "db:sync-product-articles": "tsx prisma/sync-product-articles.ts",
     "db:stock-fixes": "tsx prisma/stock-fixes.ts",
-    "db:strip-spec-tables": "tsx prisma/strip-spec-tables.ts"
+    "db:strip-spec-tables": "tsx prisma/strip-spec-tables.ts",
+    "db:seed-category-seo": "tsx prisma/seed-category-seo.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

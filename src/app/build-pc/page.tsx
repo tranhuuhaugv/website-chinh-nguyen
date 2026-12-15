@@ -6,25 +6,39 @@ import { Header } from "@/components/Header";
 import { FloatButtons } from "@/components/FloatButtons";
 import { PcBuilder } from "@/components/buildpc/PcBuilder";
 import { getPcParts } from "@/lib/data";
+import {
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  safeJsonLd,
+} from "@/lib/seo";
 
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://laptopchinhnguyen.com.vn";
-
-export const metadata: Metadata = {
-  title: "Build PC — Tự chọn cấu hình máy tính",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Build PC Đà Nẵng — Tự chọn cấu hình máy tính theo nhu cầu",
   description:
-    "Tự xây dựng cấu hình PC theo nhu cầu tại Laptop Chính Nguyễn: chọn CPU, Mainboard, VGA, RAM, ổ cứng, nguồn… và xem tổng chi phí ngay. Tư vấn ráp máy miễn phí tại Đà Nẵng.",
-  alternates: { canonical: `${SITE_URL}/build-pc` },
-};
+    "Tự xây dựng cấu hình PC theo nhu cầu tại Laptop Chính Nguyễn Đà Nẵng: chọn CPU, Mainboard, VGA, RAM, ổ cứng, nguồn… và xem tổng chi phí ngay. Tư vấn ráp máy miễn phí.",
+  path: "/build-pc",
+});
 
 // Trang cấu hình cập nhật khi admin sửa linh kiện — ISR 1 giờ là đủ.
 export const revalidate = 3600;
 
 export default async function BuildPcPage() {
   const parts = await getPcParts();
+  const jsonLd = {
+    "@context": "https://schema.org",
+    ...buildBreadcrumbJsonLd([
+      { name: "Trang chủ", path: "/" },
+      { name: "PC đồng bộ", path: "/pc" },
+      { name: "Build PC", path: "/build-pc" },
+    ]),
+  };
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
+      />
       <Header />
       <main className="py-6">
         <Container>

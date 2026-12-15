@@ -18,14 +18,16 @@ function normalizeHref(href: string): string {
   return `/${href}`;
 }
 
-function clean(raw: unknown): { image: string; href: string }[] {
+function clean(raw: unknown): { image: string; href: string; alt?: string }[] {
   if (!Array.isArray(raw)) return [];
   return raw
     .map((x) => {
-      const o = (x ?? {}) as { image?: unknown; href?: unknown };
+      const o = (x ?? {}) as { image?: unknown; href?: unknown; alt?: unknown };
+      const alt = typeof o.alt === "string" ? o.alt.trim() : "";
       return {
         image: typeof o.image === "string" ? o.image.trim() : "",
         href: normalizeHref(typeof o.href === "string" ? o.href.trim() : ""),
+        ...(alt ? { alt } : {}),
       };
     })
     .filter((b) => b.image !== ""); // chỉ giữ slot có ảnh
@@ -52,10 +54,12 @@ export async function POST(req: Request) {
   const hero = clean(body?.hero).map((b) => ({
     image: b.image,
     href: b.href || "/san-pham",
+    ...(b.alt ? { alt: b.alt } : {}),
   }));
   const side = clean(body?.side).map((b) => ({
     image: b.image,
     href: b.href || "/san-pham",
+    ...(b.alt ? { alt: b.alt } : {}),
   }));
 
   await saveSetting("heroBanners", hero);

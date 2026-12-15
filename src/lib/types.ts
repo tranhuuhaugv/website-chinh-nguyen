@@ -149,6 +149,8 @@ export interface HeroSlide {
 export interface BannerItem {
   image: string;
   href: string;
+  /** Mô tả ảnh cho SEO (thuộc tính alt); trống -> tự sinh mô tả mặc định. */
+  alt?: string;
 }
 
 /** Banner treo dọc 2 bên trang (chỉ hiện trên màn hình đủ rộng). */

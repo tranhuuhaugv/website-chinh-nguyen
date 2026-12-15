@@ -9,6 +9,30 @@ const nextConfig = {
     //    -> trình duyệt lấy file .webp nhẹ trực tiếp từ nginx = nhanh nhất.
     unoptimized: true,
   },
+  async headers() {
+    return [
+      {
+        // Ảnh sản phẩm/banner đã nén WebP với tên file duy nhất -> cache trình duyệt 1 năm
+        source: "/uploads/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          {
+            key: "Referrer-Policy",
+            value: "strict-origin-when-cross-origin",
+          },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [
       // Rút gọn URL: bỏ tiền tố /san-pham/ và /danh-muc/ (giữ SEO qua 301).

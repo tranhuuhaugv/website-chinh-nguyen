@@ -7,9 +7,8 @@ import {
   getPolicyLinks,
 } from "@/lib/data";
 import { HIDDEN_CATEGORY_SLUGS } from "@/lib/site";
-
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://laptopchinhnguyen.com.vn";
+import { PRICE_LANDINGS } from "@/lib/price-landings";
+import { SITE_URL } from "@/lib/seo";
 
 // Tự sinh sitemap từ dữ liệu database (chỉ lấy slug + ngày sửa).
 // lastModified dùng ngày THẬT (sản phẩm: updatedAt, bài viết: createdAt); trang
@@ -42,6 +41,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: `${SITE_URL}/${slug}`,
     changeFrequency: "weekly" as const,
     priority: 0.7,
+  }));
+
+  const priceLandingUrls = PRICE_LANDINGS.map((p) => ({
+    url: `${SITE_URL}/${p.slug}`,
+    changeFrequency: "weekly" as const,
+    priority: 0.75,
   }));
 
   const postUrls = posts.map((p) => ({
@@ -78,6 +83,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.5,
     })),
+    ...priceLandingUrls,
     ...categoryUrls,
     ...productUrls,
     ...postUrls,

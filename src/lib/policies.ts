@@ -18,10 +18,10 @@ export interface Policy {
 export const POLICIES: Record<string, Policy> = {
   "bao-hanh": {
     title: "Chính sách bảo hành",
-    lead: "Cam kết bảo hành minh bạch, hỗ trợ nhanh chóng và quyền lợi tối đa cho khách hàng khi mua sắm tại Laptop Chính Nguyễn.",
+    lead: "Bảo hành CHIP - RAM - SSD theo máy 12 tháng, phần cứng lỗi 1 đổi 1 trong 03 tháng, 15–20 ngày đầu đổi mẫu mới KHÔNG mất phí và hỗ trợ vệ sinh máy, cài đặt phần mềm trọn đời.",
     intro: [
-      "Laptop Chính Nguyễn cam kết mọi sản phẩm bán ra đều là hàng chính hãng, mới 100%, nguyên seal và được hưởng đầy đủ chế độ bảo hành theo tiêu chuẩn của nhà sản xuất cũng như chính sách riêng của cửa hàng. Chúng tôi hiểu rằng sự an tâm sau khi mua hàng cũng quan trọng như chất lượng sản phẩm, vì vậy chính sách bảo hành dưới đây được xây dựng rõ ràng, dễ hiểu để khách hàng nắm được quyền lợi của mình.",
-      "Trong suốt thời gian bảo hành, khách hàng được hỗ trợ kiểm tra, sửa chữa hoặc thay thế linh kiện lỗi hoàn toàn miễn phí (đối với lỗi từ nhà sản xuất). Đội ngũ kỹ thuật viên giàu kinh nghiệm của Chính Nguyễn luôn sẵn sàng tiếp nhận và xử lý nhanh nhất có thể.",
+      "Laptop Chính Nguyễn cam kết mọi sản phẩm bán ra — bao gồm laptop mới chính hãng và laptop cũ Like New đã qua kiểm định kỹ — đều được hưởng đầy đủ chế độ bảo hành minh bạch tại hệ thống cửa hàng Đà Nẵng cũng như theo tiêu chuẩn nhà sản xuất. Chúng tôi hiểu rằng sự an tâm sau khi mua hàng cũng quan trọng như chất lượng sản phẩm, vì vậy chính sách bảo hành dưới đây được xây dựng rõ ràng, dễ hiểu để khách hàng nắm trọn quyền lợi của mình.",
+      "Trong suốt thời gian bảo hành, khách hàng được hỗ trợ kiểm tra, sửa chữa hoặc thay thế linh kiện lỗi hoàn toàn miễn phí (đối với lỗi kỹ thuật). Đội ngũ kỹ thuật viên giàu kinh nghiệm của Chính Nguyễn luôn sẵn sàng tiếp nhận và xử lý nhanh nhất có thể.",
     ],
     sections: [
       {
@@ -36,15 +36,16 @@ export const POLICIES: Record<string, Policy> = {
         ],
       },
       {
-        heading: "2. Thời gian bảo hành",
+        heading: "2. Thời gian bảo hành & quyền lợi đi kèm",
         paragraphs: [
-          "Thời gian bảo hành được tính từ ngày mua hàng ghi trên hóa đơn và có thể khác nhau tùy theo từng nhóm sản phẩm:",
+          "Thời gian bảo hành được tính từ ngày mua hàng ghi trên hóa đơn và áp dụng minh bạch như sau:",
         ],
         items: [
-          "Laptop, máy tính: bảo hành chính hãng 12 tháng.",
-          "Pin và bộ sạc (adapter): bảo hành 12 tháng.",
+          "Bảo hành CHIP - RAM - SSD theo máy: 12 tháng.",
+          "Bảo hành PHẦN CỨNG lỗi 1 đổi 1 trong 03 tháng.",
+          "15 – 20 ngày đầu sử dụng không ưng ý: hỗ trợ đổi mẫu mới KHÔNG mất phí.",
+          "Hỗ trợ vệ sinh máy và cài đặt phần mềm trọn đời hoàn toàn miễn phí.",
           "Phụ kiện (chuột, balo, tai nghe, túi chống sốc...): bảo hành 3 - 6 tháng tùy loại.",
-          "Phần mềm cài đặt kèm theo: hỗ trợ cài lại miễn phí trong suốt thời gian bảo hành máy.",
         ],
       },
       {
@@ -93,7 +94,7 @@ export const POLICIES: Record<string, Policy> = {
 
   "doi-tra": {
     title: "Chính sách đổi trả & hoàn tiền",
-    lead: "Bảo hành 12 tháng, dùng thử 15 ngày — đặt sự hài lòng của khách hàng lên hàng đầu.",
+    lead: "15–20 ngày đầu sử dụng không ưng ý đổi mẫu mới KHÔNG mất phí · Bảo hành phần cứng lỗi 1 đổi 1 trong 03 tháng.",
     intro: [
       "Laptop Chính Nguyễn luôn mong muốn khách hàng hoàn toàn hài lòng với sản phẩm của mình. Trong trường hợp sản phẩm không đúng như mô tả, phát sinh lỗi kỹ thuật hoặc chưa phù hợp với nhu cầu, chúng tôi hỗ trợ đổi trả và hoàn tiền theo các quy định rõ ràng dưới đây.",
     ],
@@ -109,19 +110,20 @@ export const POLICIES: Record<string, Policy> = {
       {
         heading: "2. Thời gian & điều kiện đổi trả",
         paragraphs: [
-          "Khách hàng được dùng thử và đổi trả trong vòng 15 ngày kể từ ngày nhận hàng. Điều kiện áp dụng:",
+          "Trong 15 – 20 ngày đầu sử dụng, nếu không ưng ý khách hàng được đổi sang mẫu mới KHÔNG mất phí; đồng thời phần cứng phát sinh lỗi được bảo hành 1 đổi 1 trong 03 tháng. Điều kiện áp dụng:",
         ],
         items: [
-          "Sản phẩm còn nguyên vẹn, đầy đủ hộp, phụ kiện, quà tặng kèm và giấy tờ.",
-          "Chưa qua sử dụng quá mức cho phép, không trầy xước, không móp méo.",
-          "Chưa kích hoạt bảo hành điện tử, chưa đăng nhập tài khoản cá nhân trên thiết bị.",
-          "Tem niêm phong của cửa hàng còn nguyên (nếu có).",
+          "Sản phẩm còn nguyên vẹn, đầy đủ phụ kiện, quà tặng kèm và phiếu mua hàng/bảo hành.",
+          "Không rơi vỡ, vào nước, trầy xước nặng hoặc móp méo do ngoại lực.",
+          "Chưa khóa tài khoản cá nhân (iCloud/BitLocker...) gây ảnh hưởng tới việc đặt lại máy.",
+          "Tem niêm phong / tem bảo hành của cửa hàng còn nguyên vẹn.",
         ],
       },
       {
         heading: "3. Trường hợp được đổi trả / hoàn tiền",
         items: [
-          "Sản phẩm bị lỗi kỹ thuật do nhà sản xuất ngay khi nhận hàng.",
+          "15 – 20 ngày đầu sử dụng chưa ưng ý, muốn đổi sang mẫu máy khác phù hợp nhu cầu hơn (KHÔNG mất phí).",
+          "Phần cứng phát sinh lỗi kỹ thuật trong 03 tháng đầu (bảo hành lỗi 1 đổi 1).",
           "Sản phẩm giao không đúng mẫu mã, cấu hình, màu sắc so với đơn đặt.",
           "Sản phẩm thiếu phụ kiện, thiếu quà tặng so với cam kết.",
         ],
@@ -344,9 +346,11 @@ export const INFO_PAGES: Record<string, Policy> = {
       {
         heading: "Cam kết của chúng tôi",
         items: [
-          "Máy được kiểm tra kỹ pin, màn hình, linh kiện trước khi bán.",
-          "Bảo hành minh bạch, hỗ trợ đổi trả theo chính sách.",
-          "Hỗ trợ trả góp, giao nhanh, cài đặt phần mềm miễn phí.",
+          "Bảo hành CHIP - RAM - SSD theo máy 12 tháng.",
+          "Bảo hành PHẦN CỨNG lỗi 1 đổi 1 trong 03 tháng.",
+          "15 – 20 ngày đầu sử dụng không ưng ý đổi mẫu mới — KHÔNG mất phí.",
+          "Hỗ trợ vệ sinh máy và cài đặt phần mềm trọn đời.",
+          "Hỗ trợ trả góp, thu cũ đổi mới và giao nhanh toàn quốc.",
         ],
       },
       {

@@ -11,45 +11,45 @@ const NEW = [
   {
     icon: ShieldIcon,
     title: "Chính hãng, nguyên seal",
-    desc: "Đầy đủ hộp, phụ kiện & hóa đơn VAT",
+    desc: "Đầy đủ hộp, phụ kiện & bảo hành CHIP · RAM · SSD 12 tháng",
   },
   {
     icon: WarrantyIcon,
-    title: "Bảo hành 12 tháng",
-    desc: "Dùng thử 15 ngày, 1 đổi 1",
+    title: "Phần cứng 1 đổi 1 (03 tháng)",
+    desc: "15–20 ngày đầu không ưng ý đổi mẫu mới KHÔNG mất phí",
   },
   {
     icon: TruckIcon,
-    title: "Giao nhanh tận nơi",
-    desc: "Nội thành 2h · toàn quốc 1-3 ngày",
+    title: "Vệ sinh & phần mềm trọn đời",
+    desc: "Giao nội thành 2h · toàn quốc 1–3 ngày, kiểm tra khi nhận",
   },
   {
     icon: InstallmentIcon,
-    title: "Hỗ trợ trả góp",
-    desc: "Qua thẻ tín dụng / công ty tài chính",
+    title: "Hỗ trợ trả góp · thu cũ",
+    desc: "Qua thẻ tín dụng / công ty tài chính · thu cũ lên đời",
   },
 ];
 
 const USED = [
   {
-    icon: ShieldIcon,
-    title: "Đã kiểm tra kỹ",
-    desc: "Test đầy đủ chức năng, pin, bàn phím, màn hình",
-  },
-  {
     icon: WarrantyIcon,
-    title: "Bảo hành 12 tháng",
-    desc: "Dùng thử 15 ngày, 1 đổi 1",
+    title: "CHIP · RAM · SSD 12 tháng",
+    desc: "Bảo hành CHIP - RAM - SSD theo máy 12 tháng",
   },
   {
-    icon: TruckIcon,
-    title: "Giao nhanh tận nơi",
-    desc: "Nội thành 2h · toàn quốc 1-3 ngày, kiểm tra khi nhận",
+    icon: ShieldIcon,
+    title: "Phần cứng 1 đổi 1 (03 tháng)",
+    desc: "Bảo hành phần cứng lỗi 1 đổi 1 trong 03 tháng",
   },
   {
     icon: InstallmentIcon,
-    title: "Hỗ trợ trả góp · thu cũ",
-    desc: "Thu cũ đổi mới lên đời, trợ giá tốt",
+    title: "15–20 ngày đổi mẫu mới",
+    desc: "Không ưng ý đổi mẫu mới — KHÔNG mất phí",
+  },
+  {
+    icon: TruckIcon,
+    title: "Vệ sinh & phần mềm trọn đời",
+    desc: "Hỗ trợ vệ sinh máy, cài đặt phần mềm trọn đời · giao nhanh 2h",
   },
 ];
 

@@ -1,9 +1,8 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/seo";
 
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://laptopchinhnguyen.com.vn";
-
-// Cho index trang sản phẩm/danh mục/blog; chặn giỏ hàng, thanh toán, tài khoản, admin.
+// Cho index trang sản phẩm/danh mục/blog; chặn giỏ hàng, thanh toán, tài khoản,
+// tìm kiếm, API và khu quản trị để tối ưu crawl budget.
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
@@ -18,7 +17,10 @@ export default function robots(): MetadataRoute.Robots {
         "/quen-mat-khau",
         // Link đặt lại có token ngay trên URL -> tuyệt đối không cho bò vào.
         "/dat-lai-mat-khau",
+        "/tim-kiem",
         "/admin",
+        "/admin-login",
+        "/api/",
       ],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,

@@ -5,22 +5,40 @@ import { Band, SectionIntro } from "@/components/static/Band";
 import { BlogCard, BlogCover } from "@/components/blog/BlogCard";
 import { ClockIcon } from "@/components/icons";
 import { getBlogPosts } from "@/lib/data";
+import {
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  safeJsonLd,
+} from "@/lib/seo";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "Thủ thuật & tin công nghệ",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Blog Laptop Đà Nẵng — Tư vấn chọn máy & thủ thuật công nghệ",
   description:
-    "Tư vấn chọn laptop, thủ thuật và tin công nghệ mới nhất từ Laptop Chính Nguyễn.",
-};
+    "Kinh nghiệm chọn mua laptop tại Đà Nẵng, đánh giá cấu hình, thủ thuật sử dụng và tin công nghệ mới nhất từ Laptop Chính Nguyễn.",
+  path: "/blog",
+});
 
 export default async function BlogListPage() {
   const posts = await getBlogPosts();
   const featured = posts[0];
   const rest = posts.slice(1);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    ...buildBreadcrumbJsonLd([
+      { name: "Trang chủ", path: "/" },
+      { name: "Blog", path: "/blog" },
+    ]),
+  };
 
   return (
-    <StaticPage
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
+      />
+      <StaticPage
       title="Thủ thuật & tin công nghệ"
       lead="Tư vấn chọn máy, mẹo sử dụng và tin tức laptop mới nhất — được biên soạn bởi đội ngũ Chính Nguyễn."
       breadcrumb={[{ label: "Trang chủ", href: "/" }, { label: "Blog" }]}
@@ -85,6 +103,7 @@ export default async function BlogListPage() {
           )}
         </>
       )}
-    </StaticPage>
+      </StaticPage>
+    </>
   );
 }

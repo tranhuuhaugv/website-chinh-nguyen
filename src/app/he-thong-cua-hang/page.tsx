@@ -2,30 +2,58 @@ import type { Metadata } from "next";
 import { StaticPage } from "@/components/StaticPage";
 import { Band, SectionIntro } from "@/components/static/Band";
 import { SITE } from "@/lib/site";
-import { getStores } from "@/lib/data";
+import { getAboutPhotos, getStores } from "@/lib/data";
 import { directionsUrl } from "@/lib/store-map";
 import { CheckIcon, ClockIcon, MapPinIcon, PhoneIcon } from "@/components/icons";
+import {
+  buildBreadcrumbJsonLd,
+  buildComputerStoreSchemas,
+  buildPageMetadata,
+  safeJsonLd,
+} from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Hệ thống cửa hàng",
+export const revalidate = 3600;
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "Hệ thống cửa hàng Laptop Đà Nẵng & Hội An",
   description:
-    "Hệ thống cửa hàng Laptop Chính Nguyễn tại Đà Nẵng & Hội An. Địa chỉ, giờ mở cửa, dịch vụ và hotline hỗ trợ.",
-};
+    "Hệ thống cửa hàng laptop Đà Nẵng và Hội An của Laptop Chính Nguyễn: 175/8 Đỗ Quang, 605 Trần Cao Vân, 306/14 Nguyễn Hoàng và Hội An. Xem máy trực tiếp, bảo hành tại chỗ, hỗ trợ trả góp.",
+  path: "/he-thong-cua-hang",
+});
 
 const SERVICES = [
-  "Tư vấn chọn máy theo nhu cầu và ngân sách, tận tình 1-1.",
-  "Trải nghiệm sản phẩm trực tiếp trước khi mua.",
-  "Bảo hành, sửa chữa và vệ sinh máy tại chỗ.",
-  "Hỗ trợ trả góp, duyệt hồ sơ trong 15 phút.",
-  "Cài phần mềm, chuyển dữ liệu, hướng dẫn miễn phí.",
-  "Thu cũ đổi mới, trợ giá hấp dẫn.",
+  "Tư vấn chọn máy theo nhu cầu và ngân sách, trải nghiệm máy trực tiếp 1-1.",
+  "Bảo hành CHIP - RAM - SSD theo máy 12 tháng, phần cứng lỗi 1 đổi 1 trong 03 tháng.",
+  "15–20 ngày đầu sử dụng không ưng ý đổi mẫu mới — KHÔNG mất phí.",
+  "Hỗ trợ vệ sinh máy và cài đặt phần mềm trọn đời tại cửa hàng.",
+  "Hỗ trợ trả góp, duyệt hồ sơ nhanh trong 15 phút.",
+  "Thu cũ đổi mới, định giá minh bạch, trợ giá hấp dẫn.",
 ];
 
 export default async function StoresPage() {
-  const stores = await getStores();
+  const [stores, aboutPhotos] = await Promise.all([
+    getStores(),
+    getAboutPhotos(),
+  ]);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildBreadcrumbJsonLd([
+        { name: "Trang chủ", path: "/" },
+        { name: "Hệ thống cửa hàng", path: "/he-thong-cua-hang" },
+      ]),
+      ...buildComputerStoreSchemas(stores, aboutPhotos[0]),
+    ],
+  };
+
   return (
-    <StaticPage
-      title="Hệ thống cửa hàng tại Đà Nẵng & Hội An"
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
+      />
+      <StaticPage
+        title="Hệ thống cửa hàng Laptop tại Đà Nẵng & Hội An"
       lead="Ghé thăm Chính Nguyễn để được tư vấn tận tình và trải nghiệm sản phẩm trực tiếp trước khi quyết định."
       breadcrumb={[
         { label: "Trang chủ", href: "/" },
@@ -133,5 +161,6 @@ export default async function StoresPage() {
         </div>
       </Band>
     </StaticPage>
+    </>
   );
 }

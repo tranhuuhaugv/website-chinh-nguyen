@@ -7,12 +7,13 @@ import { ImageUpload } from "./ImageUpload";
 
 // Quản lý banner trang chủ: 3 slide hero + 2 banner treo bên. Lưu thật vào DB.
 
-type Slot = { image: string; href: string };
+type Slot = { image: string; href: string; alt: string };
 
 const emptySlots = (n: number, from: BannerItem[]): Slot[] =>
   Array.from({ length: n }, (_, i) => ({
     image: from[i]?.image ?? "",
     href: from[i]?.href ?? "",
+    alt: from[i]?.alt ?? "",
   }));
 
 function SlotEditor({
@@ -38,6 +39,12 @@ function SlotEditor({
         value={slot.href}
         onChange={(e) => onChange({ ...slot, href: e.target.value })}
         placeholder="Link khi bấm vào (vd /san-pham)"
+        className="mt-2 h-9 w-full max-w-xs rounded-lg border border-line bg-white px-3 text-[13px] text-ink outline-none focus:border-green"
+      />
+      <input
+        value={slot.alt}
+        onChange={(e) => onChange({ ...slot, alt: e.target.value })}
+        placeholder="Mô tả ảnh SEO (alt, vd: Ưu đãi laptop Đà Nẵng)"
         className="mt-2 h-9 w-full max-w-xs rounded-lg border border-line bg-white px-3 text-[13px] text-ink outline-none focus:border-green"
       />
     </div>

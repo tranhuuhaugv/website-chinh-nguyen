@@ -36,6 +36,10 @@ const ALLOWED = new Set([
   "copyrightEnabled",
   // Ảnh không gian cửa hàng (JSON mảng URL) — hiện ở trang Giới thiệu
   "aboutPhotos",
+  // Mã đo lường & marketing (GA4 / Google Tag Manager / Facebook Pixel)
+  "ga4Id",
+  "gtmId",
+  "fbPixelId",
 ]);
 
 export async function POST(req: Request) {

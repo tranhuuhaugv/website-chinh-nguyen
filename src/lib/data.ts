@@ -870,6 +870,100 @@ export async function getAllPostSlugs(): Promise<string[]> {
   return rows.map((r) => r.slug);
 }
 
+/**
+ * Gợi ý sản phẩm đang còn hàng khớp chủ đề bài Blog (Internal Linking Blog -> Sản phẩm).
+ * Chấm điểm theo hãng, dòng máy, nhu cầu (gaming/đồ họa/văn phòng) và tình trạng cũ/mới.
+ */
+export async function getSuggestedProductsForPost(
+  post: Pick<BlogPost, "title" | "tag" | "excerpt">,
+  limit = 4,
+): Promise<Product[]> {
+  const all = await getAllProducts();
+  const inStock = all.filter((p) => (p.stockStatus ?? "con_hang") === "con_hang");
+  const pool = inStock.length ? inStock : all;
+  const hay = normalizeText(`${post.title} ${post.tag} ${post.excerpt}`);
+
+  const scored = pool.map((p, idx) => {
+    let score = p.isFeatured ? 1 : 0;
+    const brand = normalizeText(p.brand);
+    if (brand && hay.includes(brand)) score += 6;
+    if (p.series) {
+      const seriesWord = normalizeText(p.series.replace(/-/g, " "));
+      const parts = seriesWord.split(" ").filter((w) => w.length >= 3);
+      if (parts.some((w) => hay.includes(w))) score += 5;
+    }
+    const needs = p.needs ?? [];
+    if (hay.includes("gaming") && needs.some((n) => n.includes("gaming"))) score += 4;
+    if (
+      (hay.includes("do hoa") || hay.includes("may tram") || hay.includes("render")) &&
+      needs.some((n) => n.includes("do-hoa"))
+    ) {
+      score += 4;
+    }
+    if (
+      (hay.includes("van phong") || hay.includes("sinh vien") || hay.includes("mong nhe")) &&
+      needs.some((n) => n.includes("van-phong") || n.includes("mong-nhe") || n.includes("sinh-vien"))
+    ) {
+      score += 3;
+    }
+    const isUsed = (p.condition ?? "used") === "used";
+    if ((hay.includes("laptop cu") || hay.includes("may cu") || hay.includes("like new")) && isUsed) {
+      score += 2;
+    }
+    if ((hay.includes("laptop moi") || hay.includes("may moi")) && !isUsed) {
+      score += 2;
+    }
+    return { p, score, idx };
+  });
+
+  scored.sort((a, b) => b.score - a.score || a.idx - b.idx);
+  return scored.slice(0, limit).map((x) => x.p);
+}
+
+/**
+ * Gợi ý bài viết tư vấn liên quan cho trang chi tiết sản phẩm (Internal Linking Sản phẩm -> Blog).
+ */
+export async function getRelatedPostsForProduct(
+  product: Pick<Product, "brand" | "series" | "needs" | "condition">,
+  limit = 3,
+): Promise<BlogPost[]> {
+  const posts = await getBlogPosts();
+  if (!posts.length) return [];
+  const brand = normalizeText(product.brand);
+  const seriesParts = product.series
+    ? normalizeText(product.series.replace(/-/g, " "))
+        .split(" ")
+        .filter((w) => w.length >= 3)
+    : [];
+  const needs = product.needs ?? [];
+  const isUsed = (product.condition ?? "used") === "used";
+
+  const scored = posts.map((post, idx) => {
+    const hay = normalizeText(`${post.title} ${post.tag} ${post.excerpt}`);
+    let score = 0;
+    if (brand && hay.includes(brand)) score += 6;
+    if (seriesParts.some((w) => hay.includes(w))) score += 4;
+    if (needs.some((n) => n.includes("gaming")) && hay.includes("gaming")) score += 4;
+    if (
+      needs.some((n) => n.includes("do-hoa")) &&
+      (hay.includes("do hoa") || hay.includes("may tram") || hay.includes("render"))
+    ) {
+      score += 4;
+    }
+    if (
+      needs.some((n) => n.includes("van-phong")) &&
+      (hay.includes("van phong") || hay.includes("sinh vien"))
+    ) {
+      score += 3;
+    }
+    if (isUsed && (hay.includes("laptop cu") || hay.includes("da nang"))) score += 2;
+    return { post, score, idx };
+  });
+
+  scored.sort((a, b) => b.score - a.score || a.idx - b.idx);
+  return scored.slice(0, limit).map((x) => x.post);
+}
+
 /** Sitemap: slug + ngày tạo bài viết. */
 export async function getSitemapPosts(): Promise<{ slug: string; createdAt: Date | null }[]> {
   if (NO_DB) return BLOG_POSTS.map((p) => ({ slug: p.slug, createdAt: null }));
@@ -1176,12 +1270,15 @@ async function readBanners(key: string): Promise<BannerItem[]> {
     if (!Array.isArray(parsed)) return [];
     return parsed
       .filter(
-        (x): x is { image: string; href?: unknown } =>
+        (x): x is { image: string; href?: unknown; alt?: unknown } =>
           x && typeof x.image === "string" && x.image.trim() !== "",
       )
       .map((x) => ({
         image: x.image,
         href: typeof x.href === "string" && x.href ? x.href : "/san-pham",
+        ...(typeof x.alt === "string" && x.alt.trim()
+          ? { alt: x.alt.trim() }
+          : {}),
       }));
   } catch {
     return [];
@@ -1486,6 +1583,323 @@ export async function getPcPartById(
     return p ? { ...p, active: true, sort: 0 } : null;
   }
   return prisma.pcPart.findUnique({ where: { id } });
+}
+
+// ——— Kiểm tra SEO tổng quan cho trang /admin/seo ———
+export interface SeoAuditProduct {
+  id: string;
+  slug: string;
+  name: string;
+  brand: string;
+  imageCount: number;
+  hasOwnDesc: boolean;
+  hasMetaTitle: boolean;
+  hasMetaDesc: boolean;
+  issues: string[];
+}
+
+export interface SeoAuditCategory {
+  slug: string;
+  name: string;
+  group: string | null;
+  hasSeoContent: boolean;
+  hasFaq: boolean;
+  hasMetaTitle: boolean;
+  hasMetaDesc: boolean;
+  issues: string[];
+}
+
+export interface SeoAuditPost {
+  slug: string;
+  title: string;
+  hasImage: boolean;
+  excerptLen: number;
+  issues: string[];
+}
+
+export interface SeoAuditChecklistItem {
+  label: string;
+  ok: boolean;
+  detail: string;
+  href: string;
+}
+
+export interface SeoAuditData {
+  score: number;
+  totals: {
+    products: number;
+    productsWithIssues: number;
+    productsNoImage: number;
+    productsNoDesc: number;
+    categories: number;
+    categoriesMissingSeo: number;
+    posts: number;
+    postsWithIssues: number;
+  };
+  products: SeoAuditProduct[];
+  categories: SeoAuditCategory[];
+  posts: SeoAuditPost[];
+  checklist: SeoAuditChecklistItem[];
+}
+
+export async function getSeoAuditData(): Promise<SeoAuditData> {
+  const [stores, heroBanners, sideBanners, aboutPhotos, ga4Id, gtmId, bctEnabled] =
+    await Promise.all([
+      getStores(),
+      getHeroBanners(),
+      getSideBanners(),
+      getAboutPhotos(),
+      getSetting("ga4Id"),
+      getSetting("gtmId"),
+      getSetting("bctEnabled"),
+    ]);
+
+  let products: SeoAuditProduct[] = [];
+  let categories: SeoAuditCategory[] = [];
+  let posts: SeoAuditPost[] = [];
+
+  if (NO_DB) {
+    products = MOCK_PRODUCTS.map((p) => {
+      const imageCount = p.images?.length ?? 0;
+      const hasOwnDesc = Boolean(p.description && p.description.trim().length > 40);
+      const hasMetaTitle = Boolean(p.metaTitle?.trim());
+      const hasMetaDesc = Boolean(p.metaDescription?.trim());
+      const issues: string[] = [];
+      if (imageCount === 0) issues.push("Chưa có ảnh thật");
+      else if (imageCount < 3) issues.push(`Ít ảnh (${imageCount})`);
+      if (!hasOwnDesc) issues.push("Chưa có mô tả riêng");
+      if (!hasMetaTitle) issues.push("Meta Title tự động");
+      return {
+        id: p.id,
+        slug: p.slug,
+        name: p.name,
+        brand: p.brand,
+        imageCount,
+        hasOwnDesc,
+        hasMetaTitle,
+        hasMetaDesc,
+        issues,
+      };
+    });
+    categories = CATEGORIES.filter((c) => !HIDDEN_CATEGORY_SLUGS.has(c.slug)).map(
+      (c) => ({
+        slug: c.slug,
+        name: c.name,
+        group: c.group ?? null,
+        hasSeoContent: false,
+        hasFaq: false,
+        hasMetaTitle: false,
+        hasMetaDesc: false,
+        issues: ["Chưa có bài SEO trong DB", "Chưa có FAQ trong DB"],
+      }),
+    );
+    posts = BLOG_POSTS.map((b) => {
+      const hasImage = Boolean(b.image);
+      const excerptLen = (b.excerpt ?? "").trim().length;
+      const issues: string[] = [];
+      if (!hasImage) issues.push("Thiếu ảnh bìa");
+      if (excerptLen < 60) issues.push("Tóm tắt ngắn (<60 ký tự)");
+      return { slug: b.slug, title: b.title, hasImage, excerptLen, issues };
+    });
+  } else {
+    const [pRows, cRows, bRows] = await Promise.all([
+      prisma.product.findMany({
+        where: { active: true },
+        orderBy: [{ sort: "asc" }, { updatedAt: "desc" }],
+        select: {
+          id: true,
+          slug: true,
+          name: true,
+          images: true,
+          description: true,
+          metaTitle: true,
+          metaDescription: true,
+          brand: { select: { name: true } },
+        },
+      }),
+      prisma.category.findMany({
+        orderBy: { sort: "asc" },
+        select: {
+          slug: true,
+          name: true,
+          group: true,
+          seoContent: true,
+          faq: true,
+          metaTitle: true,
+          metaDescription: true,
+        },
+      }),
+      prisma.blogPost.findMany({
+        orderBy: { createdAt: "desc" },
+        select: { slug: true, title: true, image: true, excerpt: true },
+      }),
+    ]);
+
+    products = pRows.map((p) => {
+      const imageCount = p.images?.length ?? 0;
+      const descText =
+        typeof p.description === "string"
+          ? p.description.replace(/<[^>]+>/g, "").trim()
+          : Array.isArray(p.description)
+            ? JSON.stringify(p.description)
+            : "";
+      const hasOwnDesc = descText.length > 40;
+      const hasMetaTitle = Boolean(p.metaTitle?.trim());
+      const hasMetaDesc = Boolean(p.metaDescription?.trim());
+      const issues: string[] = [];
+      if (imageCount === 0) issues.push("Chưa có ảnh thật");
+      else if (imageCount < 3) issues.push(`Ít ảnh (${imageCount})`);
+      if (!hasOwnDesc) issues.push("Chưa có mô tả riêng");
+      if (!hasMetaTitle) issues.push("Meta Title tự động");
+      return {
+        id: p.id,
+        slug: p.slug,
+        name: p.name,
+        brand: p.brand.name,
+        imageCount,
+        hasOwnDesc,
+        hasMetaTitle,
+        hasMetaDesc,
+        issues,
+      };
+    });
+
+    categories = cRows
+      .filter((c) => !HIDDEN_CATEGORY_SLUGS.has(c.slug))
+      .map((c) => {
+        const hasSeoContent = Boolean(
+          c.seoContent && c.seoContent.replace(/<[^>]+>/g, "").trim().length > 80,
+        );
+        const hasFaq = parseFaq(c.faq).length > 0;
+        const hasMetaTitle = Boolean(c.metaTitle?.trim());
+        const hasMetaDesc = Boolean(c.metaDescription?.trim());
+        const issues: string[] = [];
+        if (!hasSeoContent) issues.push("Chưa có bài viết SEO");
+        if (!hasFaq) issues.push("Chưa có FAQ");
+        if (!hasMetaTitle) issues.push("Meta Title tự động");
+        if (!hasMetaDesc) issues.push("Meta Description tự động");
+        return {
+          slug: c.slug,
+          name: c.name,
+          group: c.group,
+          hasSeoContent,
+          hasFaq,
+          hasMetaTitle,
+          hasMetaDesc,
+          issues,
+        };
+      });
+
+    posts = bRows.map((b) => {
+      const hasImage = Boolean(b.image?.trim());
+      const excerptLen = (b.excerpt ?? "").trim().length;
+      const issues: string[] = [];
+      if (!hasImage) issues.push("Thiếu ảnh bìa");
+      if (excerptLen < 60) issues.push("Tóm tắt ngắn (<60 ký tự)");
+      return { slug: b.slug, title: b.title, hasImage, excerptLen, issues };
+    });
+  }
+
+  const storesWithMap = stores.filter((s) => s.mapUrl || s.mapEmbed).length;
+  const allBanners = [...heroBanners, ...sideBanners];
+  const bannersMissingAlt = allBanners.filter((b) => !b.alt?.trim()).length;
+
+  const checklist: SeoAuditChecklistItem[] = [
+    {
+      label: "Google Analytics 4 / Tag Manager",
+      ok: Boolean(ga4Id?.trim() || gtmId?.trim()),
+      detail:
+        ga4Id?.trim() || gtmId?.trim()
+          ? `Đã cấu hình (${[ga4Id, gtmId].filter(Boolean).join(" · ")})`
+          : "Chưa nhập mã GA4 hoặc GTM để theo dõi lưu lượng truy cập & từ khóa.",
+      href: "/admin/cai-dat",
+    },
+    {
+      label: "Bản đồ Google Maps cho các cửa hàng (Local SEO)",
+      ok: stores.length > 0 && storesWithMap === stores.length,
+      detail:
+        stores.length === 0
+          ? "Chưa cấu hình danh sách cửa hàng."
+          : `${storesWithMap}/${stores.length} cửa hàng đã gắn link/iframe Google Maps (tự sinh tọa độ Geo trong Schema).`,
+      href: "/admin/cua-hang",
+    },
+    {
+      label: "Ảnh thật không gian cửa hàng (LocalBusiness Image)",
+      ok: aboutPhotos.length > 0,
+      detail:
+        aboutPhotos.length > 0
+          ? `Đã có ${aboutPhotos.length} ảnh cửa hàng thật (được dùng trong Schema ComputerStore).`
+          : "Chưa tải ảnh cửa hàng thật — Schema đang dùng tạm logo.",
+      href: "/admin/anh-cua-hang",
+    },
+    {
+      label: "Thuộc tính Alt SEO cho Banner",
+      ok: allBanners.length === 0 || bannersMissingAlt === 0,
+      detail:
+        allBanners.length === 0
+          ? "Đang dùng banner mặc định (đã có text mô tả sẵn)."
+          : bannersMissingAlt === 0
+            ? "Toàn bộ banner đã có mô tả ảnh SEO (alt)."
+            : `${bannersMissingAlt}/${allBanners.length} banner chưa nhập alt riêng (đang dùng alt mặc định).`,
+      href: "/admin/banner",
+    },
+    {
+      label: "Chứng nhận Bộ Công Thương (E-E-A-T)",
+      ok: bctEnabled === "true",
+      detail:
+        bctEnabled === "true"
+          ? "Đã bật logo Bộ Công Thương ở footer."
+          : "Đang tắt — nhớ bật ngay khi được online.gov.vn duyệt để tăng độ uy tín SEO.",
+      href: "/admin/cai-dat",
+    },
+  ];
+
+  const productsNoImage = products.filter((p) => p.imageCount === 0).length;
+  const productsNoDesc = products.filter((p) => !p.hasOwnDesc).length;
+  const productsWithIssues = products.filter(
+    (p) => p.imageCount < 3 || !p.hasOwnDesc,
+  ).length;
+  const categoriesMissingSeo = categories.filter(
+    (c) => !c.hasSeoContent || !c.hasFaq,
+  ).length;
+  const postsWithIssues = posts.filter((p) => p.issues.length > 0).length;
+
+  // Điểm tổng hợp 0–100 (trọng số: SP 35%, Danh mục 30%, Blog 15%, Checklist 20%)
+  const prodScore = products.length
+    ? ((products.length - productsNoImage * 0.6 - productsNoDesc * 0.4) /
+        products.length) *
+      35
+    : 35;
+  const catScore = categories.length
+    ? ((categories.length - categoriesMissingSeo) / categories.length) * 30
+    : 30;
+  const postScore = posts.length
+    ? ((posts.length - postsWithIssues) / posts.length) * 15
+    : 15;
+  const checkScore =
+    (checklist.filter((c) => c.ok).length / checklist.length) * 20;
+  const score = Math.max(
+    0,
+    Math.min(100, Math.round(prodScore + catScore + postScore + checkScore)),
+  );
+
+  return {
+    score,
+    totals: {
+      products: products.length,
+      productsWithIssues,
+      productsNoImage,
+      productsNoDesc,
+      categories: categories.length,
+      categoriesMissingSeo,
+      posts: posts.length,
+      postsWithIssues,
+    },
+    products,
+    categories,
+    posts,
+    checklist,
+  };
 }
 
 /** Đảm bảo type hợp lệ (dùng ở API). */

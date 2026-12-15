@@ -8,6 +8,13 @@ import { getPolicyOverride, getStores } from "@/lib/data";
 import { INFO_PAGES } from "@/lib/policies";
 import { ClockIcon, MailIcon, MapPinIcon, PhoneIcon } from "@/components/icons";
 import { directionsUrl } from "@/lib/store-map";
+import {
+  ORG_ID,
+  SITE_URL,
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  safeJsonLd,
+} from "@/lib/seo";
 
 // Tiêu đề / mô tả / đoạn văn đầu trang sửa được ở admin (Trang nội dung -> Liên
 // hệ). Các kênh liên hệ + cửa hàng tự đồng bộ từ cài đặt & danh sách cửa hàng.
@@ -15,7 +22,11 @@ export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   const p = (await getPolicyOverride("lien-he")) ?? INFO_PAGES["lien-he"];
-  return { title: p.title, description: p.lead };
+  return buildPageMetadata({
+    title: p.title,
+    description: p.lead,
+    path: "/lien-he",
+  });
 }
 
 const INFO = [
@@ -35,8 +46,7 @@ const DEPARTMENTS = [
 const SOCIALS = [
   { label: "Facebook", href: SITE.facebook, color: "bg-[#1877F2]" },
   { label: "Zalo", href: SITE.zalo, color: "bg-[#0068FF]" },
-  { label: "YouTube", href: "https://youtube.com", color: "bg-[#FF0000]" },
-  { label: "TikTok", href: "https://tiktok.com", color: "bg-[#111]" },
+  { label: "Messenger", href: SITE.messenger, color: "bg-[#0084FF]" },
 ];
 
 export default async function ContactPage() {
@@ -46,8 +56,29 @@ export default async function ContactPage() {
   ]);
   const page = override ?? INFO_PAGES["lien-he"];
   const hasArticle = page.intro.length > 0 || page.sections.length > 0;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ContactPage",
+        name: page.title,
+        description: page.lead,
+        url: `${SITE_URL}/lien-he`,
+        mainEntity: { "@id": ORG_ID },
+      },
+      buildBreadcrumbJsonLd([
+        { name: "Trang chủ", path: "/" },
+        { name: "Liên hệ", path: "/lien-he" },
+      ]),
+    ],
+  };
   return (
-    <StaticPage
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
+      />
+      <StaticPage
       title={page.title}
       lead={page.lead}
       breadcrumb={[{ label: "Trang chủ", href: "/" }, { label: "Liên hệ" }]}
@@ -179,6 +210,7 @@ export default async function ContactPage() {
           </div>
         </div>
       </Band>
-    </StaticPage>
+      </StaticPage>
+    </>
   );
 }

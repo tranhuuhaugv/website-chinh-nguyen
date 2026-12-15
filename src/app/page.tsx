@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { BlogSection } from "@/components/BlogSection";
 import { ComingSoon } from "@/components/ComingSoon";
 import { CategoryGrid } from "@/components/CategoryGrid";
@@ -19,6 +20,7 @@ import {
   SIDE_BANNERS,
 } from "@/lib/mock-data";
 import {
+  getAboutPhotos,
   getBlogPosts,
   getCategories,
   getCustomerPhotos,
@@ -30,33 +32,43 @@ import {
   getStores,
 } from "@/lib/data";
 import { HIDDEN_CATEGORY_SLUGS, SITE } from "@/lib/site";
+import {
+  HOME_FAQS,
+  ORG_ID,
+  SITE_URL,
+  buildComputerStoreSchemas,
+  safeJsonLd,
+} from "@/lib/seo";
 import type { Store } from "@/lib/types";
 
 // Trang chủ ít thay đổi -> ISR: build tĩnh, tự làm mới mỗi giờ (quy tắc CLAUDE.md).
-// Khi nối DB, các mảng mock ở trên sẽ thay bằng query Prisma (có select/pagination).
 export const revalidate = 3600;
 
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://laptopchinhnguyen.com.vn";
+// Khai báo canonical riêng cho trang chủ (không đặt ở layout.tsx để tránh rò sang trang con).
+export const metadata: Metadata = {
+  alternates: { canonical: SITE_URL },
+};
 
 // Structured data cho trang chủ: Organization + từng cửa hàng là ComputerStore
 // (LocalBusiness — tín hiệu chính cho tìm kiếm "laptop Đà Nẵng") + WebSite có ô
-// tìm kiếm. Địa chỉ lấy từ danh sách cửa hàng thật (admin sửa được) -> luôn khớp.
-function buildJsonLd(stores: Store[]) {
+// tìm kiếm + FAQPage khớp với khối câu hỏi thường gặp cuối trang.
+function buildJsonLd(stores: Store[], storePhoto?: string) {
   const cities = Array.from(new Set(stores.map((s) => s.city)));
-  const orgId = `${SITE_URL}/#organization`;
   const sameAs = [SITE.facebook, SITE.zalo];
   return {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "Organization",
-        "@id": orgId,
+        "@id": ORG_ID,
         name: SITE.name,
         url: SITE_URL,
-        logo: `${SITE_URL}/logo_V1.png`,
+        logo: {
+          "@type": "ImageObject",
+          url: `${SITE_URL}/logo_V1.png`,
+        },
         email: SITE.email,
-        telephone: SITE.hotlineTel,
+        telephone: `+84${SITE.hotlineTel.slice(1)}`,
         areaServed: cities.length ? cities : ["Đà Nẵng"],
         sameAs,
         contactPoint: [
@@ -76,49 +88,27 @@ function buildJsonLd(stores: Store[]) {
           },
         ],
       },
-      ...stores.map((s, i) => ({
-        "@type": "ComputerStore",
-        "@id": `${SITE_URL}/he-thong-cua-hang#store-${i + 1}`,
-        name: s.name,
-        url: `${SITE_URL}/he-thong-cua-hang`,
-        image: `${SITE_URL}/logo_V1.png`,
-        telephone: SITE.hotlineTel,
-        priceRange: "₫₫",
-        parentOrganization: { "@id": orgId },
-        address: {
-          "@type": "PostalAddress",
-          streetAddress: s.address,
-          addressLocality: s.city,
-          addressRegion: s.city,
-          addressCountry: "VN",
-        },
-        // Giờ mở cửa: 8:00 - 21:00, cả tuần (SITE.hours).
-        openingHoursSpecification: {
-          "@type": "OpeningHoursSpecification",
-          dayOfWeek: [
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Friday",
-            "Saturday",
-            "Sunday",
-          ],
-          opens: "08:00",
-          closes: "21:00",
-        },
-        ...(s.mapUrl ? { hasMap: s.mapUrl } : {}),
-        sameAs,
-      })),
+      ...buildComputerStoreSchemas(stores, storePhoto),
       {
         "@type": "WebSite",
-        name: "Laptop Chính Nguyễn",
+        "@id": `${SITE_URL}/#website`,
+        name: SITE.name,
         url: SITE_URL,
+        publisher: { "@id": ORG_ID },
+        inLanguage: "vi-VN",
         potentialAction: {
           "@type": "SearchAction",
           target: `${SITE_URL}/tim-kiem?q={search_term_string}`,
           "query-input": "required name=search_term_string",
         },
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: HOME_FAQS.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
       },
     ],
   };
@@ -143,6 +133,7 @@ export default async function HomePage() {
     stores,
     flashStart,
     flashEnd,
+    aboutPhotos,
   ] = await Promise.all([
     getFlashSaleProducts(),
     getFeaturedProducts(),
@@ -155,8 +146,9 @@ export default async function HomePage() {
     getStores(),
     getSetting("flashSaleStart"),
     getSetting("flashSaleEnd"),
+    getAboutPhotos(),
   ]);
-  const jsonLd = buildJsonLd(stores);
+  const jsonLd = buildJsonLd(stores, aboutPhotos[0]);
   // Lịch Flash Sale theo giờ VN ("YYYY-MM-DDTHH:mm"). So sánh chuỗi (cùng định
   // dạng) -> khỏi lệ thuộc timezone máy chủ. Trống = không giới hạn đầu/cuối.
   const nowVN = new Date(Date.now() + 7 * 3600 * 1000)
@@ -175,7 +167,7 @@ export default async function HomePage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          __html: safeJsonLd(jsonLd),
         }}
       />
       <Header />
