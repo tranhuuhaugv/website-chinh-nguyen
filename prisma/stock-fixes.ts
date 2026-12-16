@@ -330,6 +330,19 @@ const BATCHES: { id: string; fixes: Fix[] }[] = [
       },
     ],
   },
+  {
+    // Kho 16/12/2026.
+    id: "2026-12-16",
+    fixes: [
+      {
+        slug: "lenovo-thinkpad-x1-extreme-gen-4-core-i7-11850h-ram-24gb-ssd-1tb-rtx-3050ti-16-inch-25k",
+        name: "Lenovo ThinkPad X1 Extreme Gen 4 Core i7 - 11850H RAM 32GB SSD 1TB RTX 3050Ti 16 inch 2.5K",
+        price: 25_490_000,
+        fields: { ram: "32GB" },
+        replace: [[/(RAM\s*)16\s?GB/gi, "$132GB"], [/\b16GB(,? SSD 1TB)/g, "32GB$1"]],
+      },
+    ],
+  },
 ];
 
 const TEXT_FIELDS = [
