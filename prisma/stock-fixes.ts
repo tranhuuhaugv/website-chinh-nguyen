@@ -377,6 +377,35 @@ const BATCHES: { id: string; fixes: Fix[] }[] = [
       },
     ],
   },
+  {
+    id: "2026-12-17b",
+    fixes: [
+      {
+        slug: "dell-gaming-g5-15-5511-core-i7-11800h-16gb-512gb-rtx-3060",
+        name: "Dell Gaming G5 15 5511 Core i7-11800H 16GB 512GB RTX 3060 15.6 inch 2.5K 165Hz",
+        replace: [[/(FHD|Full HD)(\s*\(?1920\s*x\s*1080\)?)?(,?\s*165\s?Hz)/gi, "2.5K (2560 x 1440)$3"]],
+      },
+      {
+        slug: "dell-inspiron-5510-core-i5-11300h",
+        name: "Dell Inspiron 5510 Core i5 11300H RAM 16GB SSD 512GB 15.6 inch FHD",
+        fields: { storage: "512GB SSD" },
+        replace: [[/(SSD\s*)256\s?GB/gi, "$1512GB"], [/256\s?GB(\s*SSD)/gi, "512GB$1"]],
+      },
+      {
+        slug: "asus-tuf-fx507z-core-i7-12650h",
+        name: "Asus TUF Dash F15 FX517ZC Core i7-12650H RAM 16GB SSD 512GB RTX 3050 FHD 144Hz",
+        replace: [[/TUF( Gaming)?( F15)? FX507Z[A-Z]*/g, "TUF Dash F15 FX517ZC"]],
+      },
+      {
+        slug: "lenovo-thinkpad-p15-gen-2-core-i7-11800h-ram-16gb-ssd-512gb-quadro-t1200-156-fhd",
+        name: "Lenovo ThinkPad P15v Gen 2 Core i7-11800H RAM 16GB SSD 512GB Quadro T1200 15.6″ FHD",
+        replace: [[/P15 Gen 2/g, "P15v Gen 2"]],
+      },
+      { slug: "lenovo-thinkpad-t14-gen-1-core-i7-10610u-ram-16gb-ssd-256gb-14-inch-fhd-touch", name: "Lenovo ThinkPad T14 Gen 1 Core i7-10610U RAM 16GB SSD 256GB 14 inch FHD Touch" },
+      { slug: "lenovo-thinkpad-t14-gen-1-ryzen-7-pro-4750u-ram-16gb-ssd-512gb-14-inch-fhd", name: "Lenovo ThinkPad T14 Gen 1 Ryzen 7 Pro 4750U RAM 16GB SSD 512GB 14 inch FHD" },
+      { slug: "lenovo-thinkbook-13s-g2-core-i5-1135g7-ram-8gb-ssd-256gb-133-inch-fhd", name: "Lenovo ThinkBook 13s G2 Core i5-1135G7 RAM 8GB SSD 256GB 13.3 inch FHD" },
+    ],
+  },
 ];
 
 const TEXT_FIELDS = [
