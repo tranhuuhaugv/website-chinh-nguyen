@@ -343,6 +343,40 @@ const BATCHES: { id: string; fixes: Fix[] }[] = [
       },
     ],
   },
+  {
+    // Kho 17/12/2026 (Sheet ngày 16/12).
+    id: "2026-12-17",
+    fixes: [
+      ...[
+        "dell-precision-5570-core-i7-11850h-ram-16gb-ssd-512gb-rtx-a1000-156-inch-fhd",
+        "asus-rog-strix-g15-g513ih-ryzen-7-4800h-8gb-512gb-gtx-1650-156-fhd-144hz",
+        "lenovo-thinkpad-t14s-gen-1-core-i7-10610u-ram-16gb-ssd-512gb-14-inch-fhd",
+        "lenovo-thinkpad-t14s-gen-3-core-i7-1260p-ram-16gb-ssd-512gb-14-inch-fhd",
+      ].map(OUT),
+      {
+        // Bản A2000 4K Touch đã bán (ô đầu FHD do trang tự thêm).
+        slug: "dell-precision-5560-core-i7-11850h-ram-16gb-ssd-512gb-nvidia-quadro-a2000-156-inch-fhd",
+        options: [{ label: "T1200 4K Touch", price: 20_490_000 }],
+      },
+      {
+        // Bản i7 FHD đã bán, chỉ còn i9 4K.
+        slug: "dell-xps-15-7590-core-i7-9750h",
+        options: null,
+      },
+      {
+        slug: "dell-xps-9370-core-i7-8650u",
+        name: "Dell XPS 9370 Core i7- 8650U RAM 8GB SSD 256GB 13.3 inch FHD",
+        price: 10_990_000,
+        fields: { ram: "8GB" },
+        replace: [[/16\s?GB/g, "8GB"]],
+      },
+      {
+        slug: "acer-nitro-5-tiger-core-i5-12500h-ram-16gb-ssd-512gb-rtx-3050-6gb",
+        price: 17_890_000,
+        stockStatus: "con_hang",
+      },
+    ],
+  },
 ];
 
 const TEXT_FIELDS = [
