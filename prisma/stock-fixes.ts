@@ -406,6 +406,26 @@ const BATCHES: { id: string; fixes: Fix[] }[] = [
       { slug: "lenovo-thinkbook-13s-g2-core-i5-1135g7-ram-8gb-ssd-256gb-133-inch-fhd", name: "Lenovo ThinkBook 13s G2 Core i5-1135G7 RAM 8GB SSD 256GB 13.3 inch FHD" },
     ],
   },
+  {
+    id: "2026-12-17c",
+    fixes: [
+      {
+        slug: "dell-vostro-5410-core-i7-11390h",
+        name: "Dell Vostro 5401 Core i7-1065G7 RAM 8GB SSD 256GB MX330 14 inch FHD",
+        price: 9490000,
+        stockStatus: "con_hang",
+        options: null,
+        fields: { cpu: "Intel Core i7-1065G7", gpu: "NVIDIA GeForce MX330 2GB", capacity: "8GB - 256GB" },
+        replace: [
+          [/Vostro 5410/gi, "Vostro 5401"],
+          [/i7[- ]?11390H/gi, "i7-1065G7"],
+          [/Intel Iris Xe( Graphics)?/gi, "NVIDIA GeForce MX330"],
+          [/Tiger Lake/gi, "Ice Lake"],
+          [/(thế hệ|Gen) ?11/gi, "$1 10"],
+        ],
+      },
+    ],
+  },
 ];
 
 const TEXT_FIELDS = [
