@@ -32,6 +32,7 @@ export default async function AddProductPage({
         condition: "used",
         accent: "dark",
         isNew: "khong",
+        isFeatured: "co",
         isFlashSale: "khong",
         sort: "0",
       }}

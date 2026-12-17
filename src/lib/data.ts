@@ -14,7 +14,8 @@ import type {
   ProductCondition,
   Store,
 } from "./types";
-import { HIDDEN_CATEGORY_SLUGS, SITE } from "./site";
+import { SITE, HIDDEN_CATEGORY_SLUGS } from "./site";
+import { arrangeFeaturedProducts, interleaveByBrand } from "./featured-order";
 import { cleanMapUrl, extractEmbedSrc } from "./store-map";
 import { sanitizeRichText, toRichHtml } from "./rich-text";
 import { NEED_OPTIONS, matchesKeyword, normalizeText } from "./product-query";
@@ -238,37 +239,63 @@ export async function getFlashSaleProducts(): Promise<Product[]> {
   );
 }
 
-/** Số máy tối đa cho khối "Sản phẩm nổi bật" (khối này có tab hãng + xem thêm). */
-const FEATURED_LIMIT = 24;
+/** Số máy tối đa nạp cho khối "Sản phẩm nổi bật" (đủ cho tab "Tất cả" + lọc từng hãng). */
+const FEATURED_LIMIT = 48;
+const FEATURED_POOL_TAKE = 36;
 
 /**
- * Khối "Sản phẩm nổi bật" trang chủ: máy admin TÍCH nổi bật.
- * Chỉ lấy máy CÒN HÀNG (hết hàng / sắp về không lên các khối trang chủ).
- * Máy có thể VỪA nổi bật VỪA flash sale (hiện ở cả hai khối) -> KHÔNG loại
- * flash sale ở đây. Giới hạn FEATURED_LIMIT để không đổ hết máy xuống trình
- * duyệt (quy tắc "không query lấy tất cả" trong CLAUDE.md).
- *
- * CHƯA tích máy nào -> lấy máy mới nhất cho khối khỏi trống.
+ * Khối "Sản phẩm nổi bật" trang chủ:
+ *  - Chỉ lấy máy đang bật, CÒN HÀNG và không thuộc danh mục tạm ẩn (như Màn hình).
+ *  - Tự động đưa các sản phẩm mới thêm gần đây lên đầu (kể cả khi chưa tích tay
+ *    "Nổi bật"), sau đó nối tiếp các máy admin tích "Nổi bật" theo thứ tự sort.
+ *  - Ưu tiên máy có ảnh thật lên trước và xen kẽ thương hiệu cho bố cục đều mắt.
+ *  - Bỏ cột `description` (HTML nặng) để trang chủ tải nhanh.
  */
 export async function getFeaturedProducts(): Promise<Product[]> {
-  if (NO_DB) return FEATURED_PRODUCTS;
-  const rows = await prisma.product.findMany({
-    where: { isFeatured: true, active: true, stockStatus: "con_hang" },
-    ...withBrand,
-    orderBy: { sort: "asc" },
-    take: FEATURED_LIMIT,
-  });
-  if (rows.length) {
-    return rows.map((r) => toProduct(r as PrismaProductWithBrand));
-  }
+  if (NO_DB) return interleaveByBrand(FEATURED_PRODUCTS).slice(0, FEATURED_LIMIT);
 
-  const duPhong = await prisma.product.findMany({
-    where: { active: true, stockStatus: "con_hang" },
-    ...withBrand,
-    orderBy: { createdAt: "desc" },
-    take: FEATURED_LIMIT,
+  const hiddenCats = Array.from(HIDDEN_CATEGORY_SLUGS);
+  const baseWhere = {
+    active: true,
+    stockStatus: "con_hang",
+    ...(hiddenCats.length
+      ? { OR: [{ category: null }, { category: { notIn: hiddenCats } }] }
+      : {}),
+  };
+
+  const [recentRows, featuredRows] = await Promise.all([
+    prisma.product.findMany({
+      where: baseWhere,
+      ...withBrand,
+      omit: { description: true },
+      orderBy: [{ createdAt: "desc" }],
+      take: FEATURED_POOL_TAKE,
+    }),
+    prisma.product.findMany({
+      where: { ...baseWhere, isFeatured: true },
+      ...withBrand,
+      omit: { description: true },
+      orderBy: [{ sort: "asc" }, { createdAt: "desc" }],
+      take: FEATURED_POOL_TAKE,
+    }),
+  ]);
+
+  const toCandidate = (r: (typeof recentRows)[number]) => ({
+    product: toProduct({
+      ...r,
+      description: null,
+    } as unknown as PrismaProductWithBrand),
+    createdAt: r.createdAt,
+    isFeatured: r.isFeatured,
+    isNew: r.isNew,
+    sort: r.sort,
   });
-  return duPhong.map((r) => toProduct(r as PrismaProductWithBrand));
+
+  return arrangeFeaturedProducts(
+    recentRows.map(toCandidate),
+    featuredRows.map(toCandidate),
+    FEATURED_LIMIT,
+  );
 }
 
 /**
@@ -1228,7 +1255,7 @@ export async function getAdminFeatured(): Promise<
   }
   const rows = await prisma.product.findMany({
     where: { isFeatured: true, active: true },
-    orderBy: { sort: "asc" },
+    orderBy: [{ sort: "asc" }, { createdAt: "desc" }],
     take: FEATURED_LIMIT,
     select: {
       id: true,

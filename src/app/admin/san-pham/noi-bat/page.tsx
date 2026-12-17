@@ -20,10 +20,10 @@ export default async function FeaturedOrderPage() {
           Sắp xếp sản phẩm nổi bật
         </h1>
         <p className="mt-1 text-[13.5px] text-muted">
-          Thứ tự ở đây = thứ tự hiện ở khối “Sản phẩm nổi bật” trên trang chủ
-          (từ trên xuống = từ trái sang phải). Bấm ↑ ↓ để đổi chỗ, xong bấm{" "}
-          <b>Lưu thứ tự</b>. Muốn thêm/bớt máy: tích “Nổi bật” ở danh sách sản
-          phẩm.
+          Trên trang chủ, khối “Sản phẩm nổi bật” tự động ưu tiên đưa các máy
+          mới thêm gần đây lên đầu (có ảnh thật, xen kẽ thương hiệu), sau đó
+          hiển thị tiếp danh sách máy tích “Nổi bật” theo thứ tự bên dưới. Bấm
+          ↑ ↓ để đổi chỗ rồi bấm <b>Lưu thứ tự</b>.
         </p>
       </div>
       <FeaturedOrder initial={items} />

@@ -1053,9 +1053,10 @@ export const QUICK_NAV_LINKS: { label: string; href: string; hot?: boolean }[] =
 export const FEATURED_BRAND_TABS = [
   "Tất cả",
   "Dell",
+  "Lenovo",
   "Asus",
   "Acer",
-  "Lenovo",
   "HP",
+  "MSI",
   "MacBook",
 ] as const;
