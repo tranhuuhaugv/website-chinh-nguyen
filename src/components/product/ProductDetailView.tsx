@@ -25,6 +25,7 @@ import { CompareProvider } from "@/components/compare/CompareContext";
 import { MapPinIcon, StarIcon } from "@/components/icons";
 import { CommitmentCards } from "@/components/product/CommitmentCards";
 import { KeySpecs, PromoBox } from "@/components/product/ProductHighlights";
+import { ProductSpecs } from "@/components/product/ProductSpecs";
 import { SITE } from "@/lib/site";
 import {
   getProductBySlug,
@@ -35,7 +36,7 @@ import {
   getStores,
 } from "@/lib/data";
 import type { Product } from "@/lib/types";
-import { buildDescription, buildSpecGroups } from "@/lib/product-content";
+import { buildDescription } from "@/lib/product-content";
 import { richTextToText } from "@/lib/rich-text";
 import { formatPrice } from "@/lib/format";
 import { ORG_ID, SITE_URL, safeJsonLd, toAbsoluteUrl } from "@/lib/seo";
@@ -141,7 +142,6 @@ export async function ProductDetailView({ slug }: { slug: string }) {
   ]);
 
   const url = `${SITE_URL}/${product.slug}`;
-  const specGroups = buildSpecGroups(product);
   const description = buildDescription(product);
   const ownDescription = product.description ?? "";
   const ldDescription =
@@ -470,39 +470,7 @@ export async function ProductDetailView({ slug }: { slug: string }) {
             )}
           </section>
 
-          <section
-            id="thong-so"
-            className="mt-6 scroll-mt-20 rounded-2xl border border-line bg-white p-6 lg:p-8"
-          >
-            <h2 className="text-[20px] font-bold text-ink">Thông số kỹ thuật</h2>
-            <div className="mt-4 grid grid-cols-1 gap-y-6">
-              {specGroups.map((group) => (
-                <div key={group.group}>
-                  <h3 className="mb-2 flex items-center gap-2 text-[14px] font-bold text-green-d">
-                    <span className="h-4 w-1 rounded bg-green" />
-                    {group.group}
-                  </h3>
-                  <table className="w-full text-[13.5px]">
-                    <tbody>
-                      {group.rows.map(([k, v]) => (
-                        <tr
-                          key={k}
-                          className="border-b border-line last:border-0"
-                        >
-                          <td className="w-[42%] py-2.5 pr-3 align-top text-ink-2">
-                            {k}
-                          </td>
-                          <td className="whitespace-pre-line py-2.5 font-medium text-ink">
-                            {v}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ))}
-            </div>
-          </section>
+          <ProductSpecs product={product} />
 
           {related.length > 0 && (
             <section id="tuong-tu" className="mt-10 scroll-mt-20">

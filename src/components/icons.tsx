@@ -140,6 +140,29 @@ export const MonitorIcon = (p: IconProps) => (
   </Stroke>
 );
 
+export const LaptopIcon = (p: IconProps) => (
+  <Stroke strokeWidth={1.6} {...p}>
+    <rect x="3.5" y="4.5" width="17" height="11.5" rx="1.5" />
+    <path d="M2 19.5h20" />
+  </Stroke>
+);
+
+export const BatteryIcon = (p: IconProps) => (
+  <Stroke strokeWidth={1.6} {...p}>
+    <rect x="2" y="7" width="17" height="10" rx="2" />
+    <path d="M22 10.5v3" />
+    <path d="M6 10.5v3M10 10.5v3" />
+  </Stroke>
+);
+
+export const PortsIcon = (p: IconProps) => (
+  <Stroke strokeWidth={1.6} {...p}>
+    <path d="M9 3v4M15 3v4" />
+    <path d="M6.5 7h11v4a5.5 5.5 0 0 1-11 0V7z" />
+    <path d="M12 16.5V21" />
+  </Stroke>
+);
+
 export const InstallmentIcon = (p: IconProps) => (
   <Stroke {...p}>
     <rect x="2" y="5" width="20" height="14" rx="2" />

@@ -16,14 +16,59 @@ function rows(list: (Row | null)[]): Row[] {
   return list.filter((r): r is Row => r !== null);
 }
 
+export type SpecGroupId = "performance" | "display" | "design" | "ports";
+
 export interface SpecGroup {
+  id: SpecGroupId;
   group: string;
   rows: Row[];
 }
 
+/** Tách chuỗi cổng kết nối (mỗi cổng 1 dòng) thành danh sách sạch. */
+export function parsePortLines(raw?: string): string[] {
+  if (!raw) return [];
+  return raw
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^[\s•·\-*–—]+/, "").trim())
+    .filter(Boolean);
+}
+
 export function buildSpecGroups(product: Product): SpecGroup[] {
+  const hasGpu = Boolean(product.gpu?.trim() || product.mux?.trim());
+  const hasScreen = Boolean(product.screen?.trim());
+  const hasWebcam = Boolean(product.webcam?.trim());
+  const displayTitle =
+    hasGpu && hasScreen
+      ? "Đồ họa & Màn hình"
+      : hasGpu
+        ? "Đồ họa"
+        : hasScreen && hasWebcam
+          ? "Màn hình & Webcam"
+          : hasScreen
+            ? "Hiển thị"
+            : "Camera";
+
+  const hasBattery = Boolean(product.battery?.trim());
+  const hasDesign = Boolean(product.weight?.trim() || product.color?.trim());
+  const hasOs = Boolean(product.os?.trim());
+  const designTitle =
+    hasBattery && hasDesign && hasOs
+      ? "Pin, Thiết kế & Hệ điều hành"
+      : hasBattery && hasOs
+        ? "Pin & Hệ điều hành"
+        : hasDesign && hasOs
+          ? "Thiết kế & Hệ điều hành"
+          : hasBattery && hasDesign
+            ? "Pin & Thiết kế"
+            : hasBattery
+              ? "Nguồn & Pin"
+              : hasDesign
+                ? "Thiết kế"
+                : "Hệ thống";
+
   const groups: SpecGroup[] = [
     {
+      id: "performance",
       group: "Bộ xử lý & Bộ nhớ",
       rows: rows([
         row("CPU", product.cpu),
@@ -32,7 +77,8 @@ export function buildSpecGroups(product: Product): SpecGroup[] {
       ]),
     },
     {
-      group: "Màn hình & Đồ họa",
+      id: "display",
+      group: displayTitle,
       rows: rows([
         row("Card VGA", product.gpu),
         row("MUX Switch", product.mux),
@@ -41,14 +87,19 @@ export function buildSpecGroups(product: Product): SpecGroup[] {
       ]),
     },
     {
-      group: "Khác",
+      id: "design",
+      group: designTitle,
       rows: rows([
-        row("Hệ điều hành", product.os),
-        row("Màu sắc", product.color),
         row("Pin", product.battery),
         row("Trọng lượng", product.weight),
-        row("Cổng kết nối", product.ports),
+        row("Màu sắc", product.color),
+        row("Hệ điều hành", product.os),
       ]),
+    },
+    {
+      id: "ports",
+      group: "Cổng kết nối",
+      rows: rows([row("Cổng kết nối", product.ports)]),
     },
   ];
   // Bỏ nhóm rỗng.
