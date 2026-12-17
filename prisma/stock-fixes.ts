@@ -426,6 +426,27 @@ const BATCHES: { id: string; fixes: Fix[] }[] = [
       },
     ],
   },
+  {
+    id: "2026-12-17d",
+    fixes: [
+      {
+        slug: "dell-xps-13-plus-9320-core-i7-1260p-ram-32gb-ssd-1tb",
+        name: "Dell XPS 13 Plus 9320 Core i7-1270P RAM 32GB SSD 512GB 13.4 inch FHD+ Màu Trắng",
+        price: 24990000,
+        stockStatus: "con_hang",
+        options: null,
+        fields: { cpu: "Intel Core i7-1270P", storage: "512GB SSD", resolution: "FHD+ (1920 x 1200)", capacity: "32GB - 512GB", color: "Trắng" },
+        replace: [
+          [/i7[- ]?1260P/gi, "i7-1270P"],
+          [/(SSD\s*)1\s?TB/gi, "$1512GB"],
+          [/1\s?TB(\s*SSD)/gi, "512GB$1"],
+          [/3\.5K\s*OLED(\s*Touch| cảm ứng)?/gi, "FHD+"],
+          [/3\.5K/gi, "FHD+"],
+          [/OLED/g, "IPS"],
+        ],
+      },
+    ],
+  },
 ];
 
 const TEXT_FIELDS = [
