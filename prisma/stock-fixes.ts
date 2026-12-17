@@ -14,6 +14,8 @@ const prisma = new PrismaClient();
 
 type Fix = {
   slug: string;
+  /** Đổi đường dẫn; nhớ thêm redirect 301 từ slug cũ trong next.config.mjs. */
+  newSlug?: string;
   name?: string;
   price?: number;
   stockStatus?: "con_hang" | "het_hang" | "sap_ve";
@@ -431,6 +433,7 @@ const BATCHES: { id: string; fixes: Fix[] }[] = [
     fixes: [
       {
         slug: "dell-xps-13-plus-9320-core-i7-1260p-ram-32gb-ssd-1tb",
+        newSlug: "dell-xps-13-plus-9320-core-i7-1270p-ram-32gb-ssd-512gb-134-inch-fhd-trang",
         name: "Dell XPS 13 Plus 9320 Core i7-1270P RAM 32GB SSD 512GB 13.4 inch FHD+ Màu Trắng",
         price: 24990000,
         stockStatus: "con_hang",
@@ -498,6 +501,7 @@ async function main() {
         }
       }
       if (f.fields) Object.assign(data, f.fields);
+      if (f.newSlug) data.slug = f.newSlug;
       if (f.name) data.name = f.name;
       if (f.price != null) data.price = f.price;
       if (f.stockStatus) data.stockStatus = f.stockStatus;

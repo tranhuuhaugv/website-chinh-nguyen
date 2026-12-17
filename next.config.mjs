@@ -39,6 +39,12 @@ const nextConfig = {
       // Chỉ khớp khi CÓ slug phía sau -> /san-pham (trang danh sách) không bị đụng.
       { source: "/san-pham/:slug", destination: "/:slug", permanent: true },
       { source: "/danh-muc/:slug", destination: "/:slug", permanent: true },
+      // Trang SP đổi đường dẫn khi sửa theo kho (giữ link cũ qua 301).
+      {
+        source: "/dell-xps-13-plus-9320-core-i7-1260p-ram-32gb-ssd-1tb",
+        destination: "/dell-xps-13-plus-9320-core-i7-1270p-ram-32gb-ssd-512gb-134-inch-fhd-trang",
+        permanent: true,
+      },
     ];
   },
 };
