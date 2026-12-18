@@ -450,6 +450,28 @@ const BATCHES: { id: string; fixes: Fix[] }[] = [
       },
     ],
   },
+  {
+    id: "2026-12-18",
+    fixes: [
+      OUT("dell-xps-15-9570-core-i7-8750h-ram-16gb-ssd-256gb-gtx-1050ti-4k-touch"),
+      OUT("hp-victus-16-core-i5-11400h-ram-16gb-ssd-512gb-rtx-3050-16inch-fhd-144hz"),
+      OUT("dell-latitude-7400-core-i5-8365u"),
+      {
+        slug: "lenovo-legion-7-r9000k-ryzen-7-5800h",
+        newSlug: "lenovo-legion-7-r9000k-ryzen-7-5800h-ram-16gb-ssd-512gb-rtx-3060-16-inch-2k5-165hz",
+        name: "Lenovo Legion 7 R9000K Ryzen 7-5800H 16GB 512GB RTX 3060 6GB 16 inch 2K5 165Hz",
+        price: 24490000,
+        stockStatus: "con_hang",
+        options: null,
+        fields: { storage: "512GB SSD", gpu: "NVIDIA GeForce RTX 3060 6GB", capacity: "16GB - 512GB" },
+        replace: [
+          [/RTX\s?3070(\s*8\s?GB)?/gi, "RTX 3060 6GB"],
+          [/(SSD\s*)1\s?TB/gi, "$1512GB"],
+          [/1\s?TB(\s*SSD)?/gi, "512GB$1"],
+        ],
+      },
+    ],
+  },
 ];
 
 const TEXT_FIELDS = [

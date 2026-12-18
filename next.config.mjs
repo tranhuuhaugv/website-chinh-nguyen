@@ -45,6 +45,11 @@ const nextConfig = {
         destination: "/dell-xps-13-plus-9320-core-i7-1270p-ram-32gb-ssd-512gb-134-inch-fhd-trang",
         permanent: true,
       },
+      {
+        source: "/lenovo-legion-7-r9000k-ryzen-7-5800h",
+        destination: "/lenovo-legion-7-r9000k-ryzen-7-5800h-ram-16gb-ssd-512gb-rtx-3060-16-inch-2k5-165hz",
+        permanent: true,
+      },
     ];
   },
 };
