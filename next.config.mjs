@@ -46,6 +46,11 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: "/dell-xps-15-9500-ram-8gb-ssd-256gb-fhd",
+        destination: "/dell-xps-15-9500-core-i9-10885h-ram-16gb-ssd-512gb-gtx-1650ti-fhd",
+        permanent: true,
+      },
+      {
         source: "/lenovo-legion-7-r9000k-ryzen-7-5800h",
         destination: "/lenovo-legion-7-r9000k-ryzen-7-5800h-ram-16gb-ssd-512gb-rtx-3060-16-inch-2k5-165hz",
         permanent: true,

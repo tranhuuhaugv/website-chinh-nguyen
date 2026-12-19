@@ -472,6 +472,67 @@ const BATCHES: { id: string; fixes: Fix[] }[] = [
       },
     ],
   },
+  {
+    id: "2026-12-19",
+    fixes: [
+      {
+        slug: "dell-precision-5560-core-i9-11950h-16gb-1tb-rtx-a2000-4gb-156-4k-touch",
+        name: "Dell Precision 5560 Core i9 - 11950H 16GB 512GB RTX A2000 4GB 15.6'' 4K Touch",
+        price: 22490000,
+        stockStatus: "con_hang",
+        fields: { storage: "512GB SSD" },
+        replace: [[/(SSD\s*)1\s?TB/gi, "$1512GB"], [/\b1\s?TB\b/g, "512GB"]],
+      },
+      {
+        slug: "dell-xps-15-9500-ram-8gb-ssd-256gb-fhd",
+        newSlug: "dell-xps-15-9500-core-i9-10885h-ram-16gb-ssd-512gb-gtx-1650ti-fhd",
+        name: "Dell XPS 15 9500 Core i9-10885H RAM 16GB SSD 512GB GTX 1650Ti 15.6 inch FHD+",
+        price: 17990000,
+        stockStatus: "con_hang",
+        options: null,
+        fields: { cpu: "Intel Core i9-10885H", ram: "16GB", storage: "512GB SSD", gpu: "NVIDIA GeForce GTX 1650Ti 4GB", capacity: "16GB - 512GB" },
+        replace: [
+          [/i5[- ]?10300H/gi, "i9-10885H"],
+          [/(RAM\s*)8\s?GB/gi, "$116GB"],
+          [/\b8GB\b/g, "16GB"],
+          [/(SSD\s*)256\s?GB/gi, "$1512GB"],
+          [/\b256\s?GB\b/g, "512GB"],
+        ],
+      },
+      {
+        slug: "dell-xps-15-9500-core-i7-10750h-ram-16gb-ssd-512gb-gtx-1650ti-156-inch-4k-touch",
+        fields: { capacity: "4K Touch" },
+        options: [{ label: "FHD+", price: 16490000 }],
+      },
+      {
+        slug: "dell-xps-15-9520-core-i7-12700h",
+        name: "Dell XPS 15 9520 Core i7-12700H 16GB 512GB RTX 3050 FHD+",
+        price: 21990000,
+        stockStatus: "con_hang",
+        fields: { storage: "512GB SSD", capacity: "RTX 3050" },
+        options: [{ label: "RTX 3050Ti", price: 22690000 }],
+        replace: [[/(SSD\s*)1\s?TB/gi, "$1512GB"], [/\b1\s?TB\b/g, "512GB"]],
+      },
+      {
+        slug: "dell-precision-7550-i7-1050h-ram-16gb-ss-512gb-rtx-3000-156inch-fhd",
+        options: [{ label: "4K", price: 20790000 }, { label: "RTX A4000", price: 20490000 }],
+      },
+      {
+        slug: "acer-nitro-5-tiger-core-i5-12500h-ram-16gb-ssd-512gb-rtx-3050-6gb",
+        fields: { capacity: "RTX 3050 6GB" },
+        options: [{ label: "RTX 3050Ti", price: 18490000 }],
+      },
+      {
+        slug: "lenovo-legion-7-r9000k-ryzen-7-5800h-ram-16gb-ssd-512gb-rtx-3060-16-inch-2k5-165hz",
+        fields: { capacity: "512GB - RTX 3060 6GB" },
+        options: [{ label: "1TB - RTX 3070 8GB", price: 26790000 }],
+      },
+      {
+        slug: "dell-latitude-7400-2in1-core-i5-8365u-ram-16gb-ssd-256gb-14-fhd-ips-touch",
+        options: null,
+      },
+    ],
+  },
 ];
 
 const TEXT_FIELDS = [
