@@ -55,6 +55,51 @@ const nextConfig = {
         destination: "/lenovo-legion-7-r9000k-ryzen-7-5800h-ram-16gb-ssd-512gb-rtx-3060-16-inch-2k5-165hz",
         permanent: true,
       },
+      {
+        source: "/msi-bravo-15-ryzen-5-4600h-ram-16gb-ssd-512gb-rx-5500m",
+        destination: "/msi-bravo-15-ryzen-5-5600h-ram-16gb-ssd-256gb-rx-5500m-fhd-120hz",
+        permanent: true,
+      },
+      {
+        source: "/hp-victus-15-core-i5-13420h-8gb-512gb-rtx-3050-4gb-156-fhd-144hz",
+        destination: "/hp-victus-15-core-i5-13420h-8gb-512gb-rtx-3050-6gb-156-fhd-144hz",
+        permanent: true,
+      },
+      {
+        source: "/dell-xps-13-9380-core-i7-8665u-16gb-ram-512gb-ssd-fhd",
+        destination: "/dell-xps-13-9380-core-i7-8665u-16gb-ram-256gb-ssd-fhd",
+        permanent: true,
+      },
+      {
+        source: "/dell-vostro-5625-ryzen-5-5625u-ram-16gb-ssd-512gb-14-inch-fhd",
+        destination: "/dell-vostro-5625-ryzen-5-5625u-ram-16gb-ssd-512gb-16-inch-fhd",
+        permanent: true,
+      },
+      {
+        source: "/dell-vostro-5410-core-i7-11390h",
+        destination: "/dell-vostro-5401-core-i7-1065g7-ram-8gb-ssd-256gb-mx330-14-inch-fhd",
+        permanent: true,
+      },
+      {
+        source: "/lenovo-thinkpad-p14s-gen-2-core-i7-1165g7-ram-16gb-ssd-512gb-quadro-t500-14-inch-fhd",
+        destination: "/lenovo-thinkpad-t14s-gen-2-core-i7-1165g7-ram-16gb-ssd-512gb-14-inch-4k",
+        permanent: true,
+      },
+      {
+        source: "/asus-tuf-fx507z-core-i7-12650h",
+        destination: "/asus-tuf-dash-f15-fx517zc-core-i7-12650h-ram-16gb-ssd-512gb-rtx-3050",
+        permanent: true,
+      },
+      {
+        source: "/dell-xps-15-7590-core-i7-9750h",
+        destination: "/dell-xps-15-7590-core-i9-9980hk-ram-16gb-ssd-512gb-gtx-1650-4k-touch",
+        permanent: true,
+      },
+      {
+        source: "/dell-inspiron-3530-core-i5-1335u-16gb-512gb-ssd-156-fhd",
+        destination: "/dell-inspiron-3530-core-i7-1355u-16gb-512gb-ssd-156-fhd",
+        permanent: true,
+      },
     ];
   },
 };

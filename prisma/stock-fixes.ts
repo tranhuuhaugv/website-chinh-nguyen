@@ -21,7 +21,7 @@ type Fix = {
   stockStatus?: "con_hang" | "het_hang" | "sap_ve";
   /** null = xoá tùy chọn cấu hình (khi chỉ còn 1 bản trong kho). */
   options?: null | { label: string; price: number }[];
-  fields?: Partial<Record<"cpu" | "ram" | "storage" | "gpu" | "screen" | "resolution" | "capacity" | "color", string>>;
+  fields?: Partial<Record<"cpu" | "ram" | "storage" | "gpu" | "screen" | "resolution" | "refresh" | "capacity" | "color", string>>;
   replace?: [RegExp, string][];
 };
 
@@ -533,10 +533,110 @@ const BATCHES: { id: string; fixes: Fix[] }[] = [
       },
     ],
   },
+  {
+    // Kho 20/12/2026 (Sheet ngày 19/12/2026).
+    id: "2026-12-20",
+    fixes: [
+      {
+        // Kho R40 (SL=4): 23tr5 -> web đang để 21.49tr (lệch 2tr).
+        slug: "acer-nitro-5-tiger-an515-58-core-i7-12700h-ram-16gb-ssd-512gb-rtx-3060-156-inch-25k-165hz",
+        price: 23_490_000,
+      },
+      {
+        // Kho R45 (SL=1): R5 5600H / 16GB / SSD 256GB / RX5500M / FHD 120Hz / 11tr.
+        slug: "msi-bravo-15-ryzen-5-4600h-ram-16gb-ssd-512gb-rx-5500m",
+        newSlug: "msi-bravo-15-ryzen-5-5600h-ram-16gb-ssd-256gb-rx-5500m-fhd-120hz",
+        name: "MSI Bravo 15 Ryzen 5 5600H RAM 16GB SSD 256GB RX 5500M 15.6 inch FHD 120Hz",
+        price: 10_990_000,
+        stockStatus: "con_hang",
+        options: null,
+        fields: {
+          cpu: "AMD Ryzen 5 5600H",
+          storage: "256GB SSD",
+          refresh: "120Hz",
+          capacity: "16GB - 256GB",
+        },
+        replace: [
+          [/3\.0\s*GHz\s*up\s*to\s*4\.0\s*GHz/gi, "3.3GHz up to 4.2GHz"],
+          [/4600H/gi, "5600H"],
+          [/(SSD\s*)512\s?GB/gi, "$1256GB"],
+          [/512\s?GB(\s*SSD)?/gi, "256GB$1"],
+        ],
+      },
+      {
+        // Kho R32 (SL=1): RTX 3050 6G (17tr5) -> web đang ghi RTX 3050 4GB.
+        slug: "hp-victus-15-core-i5-13420h-8gb-512gb-rtx-3050-4gb-156-fhd-144hz",
+        newSlug: "hp-victus-15-core-i5-13420h-8gb-512gb-rtx-3050-6gb-156-fhd-144hz",
+        name: "HP Victus 15 Core i5-13420H 8GB 512GB RTX 3050 6GB 15.6'' FHD 144Hz",
+        fields: { gpu: "NVIDIA GeForce RTX 3050 6GB" },
+        replace: [[/(RTX\s*3050\s*)4\s?GB/gi, "$16GB"]],
+      },
+      {
+        // Kho R92 (4K cảm ứng): SL=0 (đã bán hết), chỉ còn R91 bản FHD 16/256 (12tr).
+        // Đồng bộ lại metaTitle/metaDescription/bài viết đang còn ghi nhầm RAM 8GB.
+        slug: "dell-xps-13-9380-core-i7-8665u-16gb-ram-512gb-ssd-fhd",
+        newSlug: "dell-xps-13-9380-core-i7-8665u-16gb-ram-256gb-ssd-fhd",
+        options: null,
+        fields: { ram: "16GB", capacity: "16GB - 256GB" },
+        replace: [[/(RAM\s*)8\s?GB/gi, "$116GB"]],
+      },
+      {
+        // Kho R105 (SL=1): XPS 7390 2in1 i7-1065G7 / 16GB / 512GB / 4K cảm ứng (15tr5).
+        slug: "dell-xps-13-7390-2in1-core-i5-1035g1-ram-8gb-ssd-256gb-13-inch-fhd-touch",
+        fields: { capacity: "i5-1035G1 - 8GB - 256GB - FHD Touch" },
+        options: [{ label: "i7-1065G7 - 16GB - 512GB - 4K Touch", price: 15_490_000 }],
+      },
+      {
+        // Kho R112: Vostro 5625 màu bạc, dòng 5625 màn 16 inch (web đang ghi nhầm 14 inch).
+        slug: "dell-vostro-5625-ryzen-5-5625u-ram-16gb-ssd-512gb-14-inch-fhd",
+        newSlug: "dell-vostro-5625-ryzen-5-5625u-ram-16gb-ssd-512gb-16-inch-fhd",
+        name: "Dell Vostro 5625 Ryzen 5-5625U RAM 16GB SSD 512GB 16 inch FHD+",
+        fields: { screen: "16 inch", color: "Bạc" },
+        replace: [[/14(\.0)?(\s*inch|''|")/gi, "16$2"]],
+      },
+      {
+        // Sửa lỗi lặp chữ "SSD SSD" trong tên và bài viết/meta Surface Laptop 2.
+        slug: "surface-laptop-2-core-i5-8350u",
+        name: "Surface Laptop 2 Core i5-8350U RAM 8GB SSD 256GB 2K Touch",
+        replace: [[/SSD\s+SSD/gi, "SSD"]],
+      },
+      {
+        // Precision 7550 RTX 3000: đổi nhãn ô mặc định cho khớp với 2 option 4K & RTX A4000.
+        slug: "dell-precision-7550-i7-1050h-ram-16gb-ss-512gb-rtx-3000-156inch-fhd",
+        fields: { capacity: "RTX 3000 - FHD" },
+      },
+      {
+        // Kho R71-72: Legion 5 Pro R9000P 2023 hiện có cả Trắng (3) và Xám (1).
+        slug: "lenovo-legion-5-pro-r9000p-ryzen-9-7945hx-16gb-1tb-4060-25k-240hz",
+        fields: { color: "Trắng / Xám" },
+      },
+      // ---- Đồng bộ slug SEO cũ (đã đổi cấu hình ở các đợt trước, kèm 301 trong next.config.mjs)
+      {
+        slug: "dell-vostro-5410-core-i7-11390h",
+        newSlug: "dell-vostro-5401-core-i7-1065g7-ram-8gb-ssd-256gb-mx330-14-inch-fhd",
+      },
+      {
+        slug: "lenovo-thinkpad-p14s-gen-2-core-i7-1165g7-ram-16gb-ssd-512gb-quadro-t500-14-inch-fhd",
+        newSlug: "lenovo-thinkpad-t14s-gen-2-core-i7-1165g7-ram-16gb-ssd-512gb-14-inch-4k",
+      },
+      {
+        slug: "asus-tuf-fx507z-core-i7-12650h",
+        newSlug: "asus-tuf-dash-f15-fx517zc-core-i7-12650h-ram-16gb-ssd-512gb-rtx-3050",
+      },
+      {
+        slug: "dell-xps-15-7590-core-i7-9750h",
+        newSlug: "dell-xps-15-7590-core-i9-9980hk-ram-16gb-ssd-512gb-gtx-1650-4k-touch",
+      },
+      {
+        slug: "dell-inspiron-3530-core-i5-1335u-16gb-512gb-ssd-156-fhd",
+        newSlug: "dell-inspiron-3530-core-i7-1355u-16gb-512gb-ssd-156-fhd",
+      },
+    ],
+  },
 ];
 
 const TEXT_FIELDS = [
-  "cpu", "ram", "storage", "gpu", "screen", "resolution", "capacity",
+  "cpu", "ram", "storage", "gpu", "screen", "resolution", "refresh", "capacity",
   "metaTitle", "metaDescription", "metaKeywords",
 ] as const;
 
