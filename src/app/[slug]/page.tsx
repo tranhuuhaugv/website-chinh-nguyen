@@ -9,22 +9,31 @@ import {
   buildCategoryMetadata,
 } from "@/components/category/CategoryView";
 import {
+  getAllProductSlugs,
   getBrandBySlug,
+  getCategories,
   getCategorySeo,
   getProductBySlug,
 } from "@/lib/data";
-import { getPriceLandingBySlug } from "@/lib/price-landings";
+import { PRICE_LANDINGS, getPriceLandingBySlug } from "@/lib/price-landings";
 import type { RawParams } from "@/lib/product-query";
 
 // Route GỐC: URL rút gọn không tiền tố. 1 slug có thể là TRANG TẦM GIÁ SEO,
 // DANH MỤC (hãng / dòng máy / nhu cầu / loại) hoặc SẢN PHẨM.
 // Link cũ /san-pham/<slug> & /danh-muc/<slug> được 301 về đây (next.config.mjs).
-// Dùng ISR on-demand (revalidate = 3600, không pre-render hàng trăm SP lúc build)
-// để build trên VPS 2GB nhanh gấp nhiều lần mà SEO & tốc độ tải vẫn giữ nguyên.
 export const revalidate = 3600;
 
 export async function generateStaticParams() {
-  return [];
+  const [productSlugs, cats] = await Promise.all([
+    getAllProductSlugs(),
+    getCategories(),
+  ]);
+  const all = new Set<string>([
+    ...productSlugs,
+    ...cats.map((c) => c.slug),
+    ...PRICE_LANDINGS.map((p) => p.slug),
+  ]);
+  return Array.from(all).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({

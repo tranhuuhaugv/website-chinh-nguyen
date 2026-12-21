@@ -18,8 +18,6 @@ jobs:
       DO_SEED: ${{ contains(github.event.head_commit.message, '[seed]') || github.event_name == 'workflow_dispatch' }}
       # Chạy các script sync/migration DB khi commit có [sync]/[seed] hoặc chạy tay.
       DO_SYNC: ${{ contains(github.event.head_commit.message, '[sync]') || contains(github.event.head_commit.message, '[seed]') || github.event_name == 'workflow_dispatch' }}
-      # Xoá sạch .next (build lại từ đầu) khi commit có [clean].
-      DO_CLEAN: ${{ contains(github.event.head_commit.message, '[clean]') }}
     steps:
       - name: Deploy qua SSH
         uses: appleboy/ssh-action@v1.2.0
@@ -29,7 +27,7 @@ jobs:
           key: ${{ secrets.VPS_SSH_KEY }}
           port: 22
           command_timeout: 30m
-          envs: DO_SEED,DO_SYNC,DO_CLEAN
+          envs: DO_SEED,DO_SYNC
           script: |
             set -e
             cd /var/www/website-chinh-nguyen
@@ -80,11 +78,9 @@ jobs:
             run_if_changed '^prisma/normalize-categories\.ts$' db:normalize-categories
             run_if_changed '^prisma/(seed-category-seo\.ts|category-seo\.(ts|json))$' db:seed-category-seo
 
-            # 5. Giữ lại .next/cache để build nhanh hơn (chỉ xoá sạch khi commit có [clean])
-            if [ "$DO_CLEAN" = "true" ]; then
-              echo "== Clean .next cache =="
-              rm -rf .next 2>/dev/null || rm -rf .next || true
-            fi
+            # 5. Luôn xoá sạch .next trước khi build để tránh cache cũ (xử lý an toàn lỗi fetch-cache)
+            echo "== Clean .next =="
+            rm -rf .next 2>/dev/null || rm -rf .next || true
 
             echo "== Building Next.js =="
             npm run build

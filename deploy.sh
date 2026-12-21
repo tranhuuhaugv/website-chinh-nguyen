@@ -25,12 +25,8 @@ else
   echo "→ Bỏ qua prisma db push (schema không đổi)"
 fi
 
-if [ "$1" = "--clean" ]; then
-  echo "→ Xoá sạch .next..."
-  rm -rf .next 2>/dev/null || rm -rf .next || true
-fi
-
-echo "→ Build Next.js (giữ cache)..."
+echo "→ Build sạch..."
+rm -rf .next 2>/dev/null || rm -rf .next || true
 npm run build
 
 echo "→ Khởi động lại app..."
