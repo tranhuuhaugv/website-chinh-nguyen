@@ -21,6 +21,11 @@ const DISPLAY_OPTIONS: { key: string; title: string; desc: string }[] = [
     title: "Khối Flash Sale",
     desc: "Bật/tắt hiển thị khối Flash Sale trên trang chủ.",
   },
+  {
+    key: "christmasThemeEnabled",
+    title: "Giao diện Giáng Sinh",
+    desc: "Bật tông màu lễ hội Giáng Sinh, dây đèn nhấp nháy và tuyết rơi nhẹ trên toàn website (không áp dụng khu vực quản trị).",
+  },
 ];
 
 const CERT_OPTIONS: { key: string; title: string; desc: string }[] = [

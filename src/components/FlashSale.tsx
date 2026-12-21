@@ -171,7 +171,7 @@ export function FlashSale({
   return (
     <section className="py-[18px]">
       <Container>
-        <div className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#071D6B] via-[#0B3BB8] to-[#1677F0] shadow-[0_10px_28px_rgba(7,29,107,0.25)]">
+        <div className="xmas-flash-sale overflow-hidden rounded-2xl bg-gradient-to-br from-[#071D6B] via-[#0B3BB8] to-[#1677F0] shadow-[0_10px_28px_rgba(7,29,107,0.25)]">
           {/* Đầu khối: tiêu đề lớn + nhãn "Deal sốc" + đồng hồ */}
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 pb-4 pt-4 max-[640px]:px-3">
             <div className="flex flex-col items-start">
