@@ -14,7 +14,7 @@ echo "→ Đồng bộ schema DB..."
 npx prisma db push
 
 echo "→ Build sạch..."
-rm -rf .next
+rm -rf .next 2>/dev/null || rm -rf .next || true
 npm run build
 
 echo "→ Khởi động lại app..."

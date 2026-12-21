@@ -58,6 +58,8 @@ jobs:
             npm run db:normalize-categories
             # Nạp sẵn bài viết SEO + FAQ cho 12 danh mục trọng điểm (chỉ điền ô trống, không đè bài admin).
             npm run db:seed-category-seo
-            rm -rf .next
+            # Xoá .next an toàn: app đang chạy (pm2) có thể ghi đè vào .next/cache/fetch-cache
+            # đúng lúc rm đang xoá -> gây lỗi "Directory not empty" và dừng script (set -e).
+            rm -rf .next 2>/dev/null || rm -rf .next || true
             npm run build
             pm2 restart chinhnguyen
