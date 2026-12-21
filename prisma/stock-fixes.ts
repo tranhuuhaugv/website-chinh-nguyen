@@ -633,6 +633,19 @@ const BATCHES: { id: string; fixes: Fix[] }[] = [
       },
     ],
   },
+  {
+    // Kho 21/12/2026: MSI Bravo 15 & HP ProBook 460 G11 hết hàng; XPS 7390 2in1 bỏ option i7.
+    id: "2026-12-21",
+    fixes: [
+      OUT("msi-bravo-15-ryzen-5-5600h-ram-16gb-ssd-256gb-rx-5500m-fhd-120hz"),
+      OUT("hp-probook-460-g11-ultra-5-125h-ram-8gb-ssd-256gb-16-fhd"),
+      {
+        slug: "dell-xps-13-7390-2in1-core-i5-1035g1-ram-8gb-ssd-256gb-13-inch-fhd-touch",
+        options: null,
+        fields: { capacity: "8GB - 256GB" },
+      },
+    ],
+  },
 ];
 
 const TEXT_FIELDS = [
