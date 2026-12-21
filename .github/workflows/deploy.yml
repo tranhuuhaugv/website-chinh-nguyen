@@ -5,8 +5,7 @@ on:
     branches: [master]
   workflow_dispatch: # cho phép bấm chạy tay trong tab Actions
 
-# Push liên tiếp -> các lần deploy XẾP HÀNG chạy lần lượt, không chồng nhau
-# (lần sau xoá .next khi lần trước đang build -> "rm: Directory not empty").
+# Push liên tiếp -> các lần deploy XẾP HÀNG chạy lần lượt, không chồng nhau.
 concurrency:
   group: deploy-vps
   cancel-in-progress: false
@@ -17,6 +16,10 @@ jobs:
     env:
       # Seed lại DB khi commit có [seed] hoặc bấm Run workflow tay.
       DO_SEED: ${{ contains(github.event.head_commit.message, '[seed]') || github.event_name == 'workflow_dispatch' }}
+      # Chạy các script sync/migration DB khi commit có [sync]/[seed] hoặc chạy tay.
+      DO_SYNC: ${{ contains(github.event.head_commit.message, '[sync]') || contains(github.event.head_commit.message, '[seed]') || github.event_name == 'workflow_dispatch' }}
+      # Xoá sạch .next (build lại từ đầu) khi commit có [clean].
+      DO_CLEAN: ${{ contains(github.event.head_commit.message, '[clean]') }}
     steps:
       - name: Deploy qua SSH
         uses: appleboy/ssh-action@v1.2.0
@@ -25,41 +28,63 @@ jobs:
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           port: 22
-          # Mặc định ssh-action cắt lệnh sau 10 phút; build trên VPS 2GB giờ lâu hơn
-          # mức đó nên deploy bị đánh lỗi giữa chừng.
           command_timeout: 30m
-          envs: DO_SEED
+          envs: DO_SEED,DO_SYNC,DO_CLEAN
           script: |
             set -e
             cd /var/www/website-chinh-nguyen
+
+            PREV_SHA=$(git rev-parse HEAD 2>/dev/null || echo "")
             git fetch origin master
             git reset --hard origin/master
-            npm install
-            npx prisma db push
-            # Seed TRƯỚC khi build vì các trang (blog/chủ) render tĩnh lúc build.
-            # Seed reset catalog + blog + settings (KHÔNG đụng tài khoản khách & đơn hàng).
+            CHANGED=$([ -n "$PREV_SHA" ] && git diff --name-only "$PREV_SHA" HEAD || echo "")
+
+            # 1. Chỉ chạy npm install khi package.json / package-lock.json đổi (hoặc chưa có node_modules)
+            if [ ! -d node_modules ] || echo "$CHANGED" | grep -Eq '^(package\.json|package-lock\.json)$'; then
+              echo "== Installing dependencies =="
+              npm install
+            else
+              echo "== Skip npm install (không đổi dependencies) =="
+            fi
+
+            # 2. Chỉ đồng bộ schema Prisma khi schema.prisma đổi hoặc chạy tay / [seed]
+            if [ "$DO_SEED" = "true" ] || echo "$CHANGED" | grep -q '^prisma/schema\.prisma$'; then
+              echo "== Syncing Prisma schema =="
+              npx prisma generate
+              npx prisma db push
+            else
+              echo "== Skip prisma db push (schema không đổi) =="
+            fi
+
+            # 3. Seed DB (chỉ khi có [seed] hoặc bấm chạy tay)
             if [ "$DO_SEED" = "true" ]; then
               echo "== Seeding database =="
               npm run db:seed
             fi
-            # Thêm bài blog soạn trong code (chỉ tạo bài thiếu, không ghi đè bài admin).
-            npm run db:sync-posts
-            # Thêm bài viết mô tả SP soạn trong code (chỉ điền SP còn trống, không đè bài admin).
-            npm run db:sync-product-articles
-            # Sửa SP theo đợt đối chiếu kho (mỗi đợt chạy 1 lần, có khoá Setting + sao lưu).
-            npm run db:stock-fixes
-            # Bỏ bảng thông số trong bài viết SP (chạy 1 lần, có khoá Setting + sao lưu).
-            npm run db:strip-spec-tables
-            # Tạo sẵn các dòng máy phổ biến (chỉ tạo dòng thiếu, không đè dòng admin).
-            npm run db:sync-series
-            # Điền giá gốc cho SP còn thiếu để mọi máy hiện giảm giá (không đè giá admin đặt).
-            npm run db:fill-discounts
-            # Dọn nhóm danh mục (gộp nhóm trùng; PC/Màn hình xếp cùng nhóm hãng).
-            npm run db:normalize-categories
-            # Nạp sẵn bài viết SEO + FAQ cho 12 danh mục trọng điểm (chỉ điền ô trống, không đè bài admin).
-            npm run db:seed-category-seo
-            # Xoá .next an toàn: app đang chạy (pm2) có thể ghi đè vào .next/cache/fetch-cache
-            # đúng lúc rm đang xoá -> gây lỗi "Directory not empty" và dừng script (set -e).
-            rm -rf .next 2>/dev/null || rm -rf .next || true
+
+            # 4. Các script đồng bộ dữ liệu DB: chỉ chạy khi có thay đổi trong prisma/ hoặc [sync]/[seed]/chạy tay
+            if [ "$DO_SYNC" = "true" ] || echo "$CHANGED" | grep -q '^prisma/'; then
+              echo "== Running DB sync scripts =="
+              npm run db:sync-posts
+              npm run db:sync-product-articles
+              npm run db:stock-fixes
+              npm run db:strip-spec-tables
+              npm run db:sync-series
+              npm run db:fill-discounts
+              npm run db:normalize-categories
+              npm run db:seed-category-seo
+            else
+              echo "== Skip DB sync scripts (không đổi prisma/) =="
+            fi
+
+            # 5. Giữ lại .next/cache để build nhanh hơn (chỉ xoá sạch khi commit có [clean])
+            if [ "$DO_CLEAN" = "true" ]; then
+              echo "== Clean .next cache =="
+              rm -rf .next 2>/dev/null || rm -rf .next || true
+            fi
+
+            echo "== Building Next.js =="
             npm run build
+
+            echo "== Restarting pm2 =="
             pm2 restart chinhnguyen
