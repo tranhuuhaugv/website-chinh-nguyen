@@ -62,20 +62,23 @@ jobs:
               npm run db:seed
             fi
 
-            # 4. Các script đồng bộ dữ liệu DB: chỉ chạy khi có thay đổi trong prisma/ hoặc [sync]/[seed]/chạy tay
-            if [ "$DO_SYNC" = "true" ] || echo "$CHANGED" | grep -q '^prisma/'; then
-              echo "== Running DB sync scripts =="
-              npm run db:sync-posts
-              npm run db:sync-product-articles
-              npm run db:stock-fixes
-              npm run db:strip-spec-tables
-              npm run db:sync-series
-              npm run db:fill-discounts
-              npm run db:normalize-categories
-              npm run db:seed-category-seo
-            else
-              echo "== Skip DB sync scripts (không đổi prisma/) =="
-            fi
+            # 4. Các script đồng bộ DB: chỉ chạy ĐÚNG script nào có file thay đổi (hoặc [sync]/[seed]/chạy tay)
+            run_if_changed() {
+              local pattern="$1"
+              local cmd="$2"
+              if [ "$DO_SYNC" = "true" ] || echo "$CHANGED" | grep -Eq "$pattern"; then
+                echo "== Running $cmd =="
+                npm run "$cmd"
+              fi
+            }
+            run_if_changed '^(prisma/sync-posts\.ts|src/lib/mock-data\.ts)$' db:sync-posts
+            run_if_changed '^prisma/(sync-product-articles|product-articles.*)\.ts$' db:sync-product-articles
+            run_if_changed '^prisma/stock-fixes\.ts$' db:stock-fixes
+            run_if_changed '^prisma/strip-spec-tables\.ts$' db:strip-spec-tables
+            run_if_changed '^prisma/sync-series\.ts$' db:sync-series
+            run_if_changed '^prisma/fill-discounts\.ts$' db:fill-discounts
+            run_if_changed '^prisma/normalize-categories\.ts$' db:normalize-categories
+            run_if_changed '^prisma/(seed-category-seo\.ts|category-seo\.(ts|json))$' db:seed-category-seo
 
             # 5. Giữ lại .next/cache để build nhanh hơn (chỉ xoá sạch khi commit có [clean])
             if [ "$DO_CLEAN" = "true" ]; then

@@ -16,7 +16,6 @@ import { CompareProvider } from "@/components/compare/CompareContext";
 import { ClockIcon, PhoneIcon } from "@/components/icons";
 import { SITE } from "@/lib/site";
 import {
-  getAllPostSlugs,
   getPostBySlug,
   getRelatedPosts,
   getSuggestedProductsForPost,
@@ -32,11 +31,11 @@ import {
   toAbsoluteUrl,
 } from "@/lib/seo";
 
+// ISR on-demand: không pre-render toàn bộ bài viết lúc build để rút ngắn thời gian deploy.
 export const revalidate = 3600;
 
 export async function generateStaticParams() {
-  const slugs = await getAllPostSlugs();
-  return slugs.map((slug) => ({ slug }));
+  return [];
 }
 
 export async function generateMetadata({
