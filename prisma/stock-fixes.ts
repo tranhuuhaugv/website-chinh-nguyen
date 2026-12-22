@@ -23,6 +23,8 @@ type Fix = {
   options?: null | { label: string; price: number }[];
   fields?: Partial<Record<"cpu" | "ram" | "storage" | "gpu" | "screen" | "resolution" | "refresh" | "capacity" | "color", string>>;
   replace?: [RegExp, string][];
+  /** Thay chính xác URL trong thuộc tính href="..." của bài viết (sửa link 404). */
+  replaceHref?: [string, string][];
 };
 
 const OUT = (slug: string): Fix => ({ slug, stockStatus: "het_hang" });
@@ -646,6 +648,213 @@ const BATCHES: { id: string; fixes: Fix[] }[] = [
       },
     ],
   },
+  {
+    // Sửa 14 link sản phẩm nội bộ bị 404 trong bài mô tả (do regex replace cũ đụng vào href hoặc sai slug).
+    id: "2026-12-21-fix-broken-links",
+    fixes: [
+      {
+        slug: "msi-bravo-15-ryzen-5-5600h-ram-16gb-ssd-256gb-rx-5500m-fhd-120hz",
+        replaceHref: [
+          [
+            "/asus-rog-strix-g15-g513ih-ryzen-7-4800h-8gb-256GB-gtx-1650-156-fhd-144hz",
+            "/asus-rog-strix-g15-g513ih-ryzen-7-4800h-8gb-512gb-gtx-1650-156-fhd-144hz",
+          ],
+          [
+            "/lenovo-loq-15iax9e-core-i5-12450hx-12gb-256GB-rtx-2050-4gb-156-fhd-144hz",
+            "/lenovo-loq-15iax9e-core-i5-12450hx-12gb-512gb-rtx-2050-4gb-156-fhd-144hz",
+          ],
+          [
+            "/acer-nitro-v-15-ryzen-5-6600h-16gb-256GB-rtx-2050-156-inch-fhd-165hz",
+            "/acer-nitro-v-15-ryzen-5-6600h-16gb-512gb-rtx-2050-156-inch-fhd-165hz",
+          ],
+        ],
+      },
+      {
+        slug: "lenovo-thinkpad-t14s-gen-2-core-i7-1165g7-ram-16gb-ssd-512gb-14-inch-4k",
+        replaceHref: [
+          [
+            "/lenovo-thinkpad-p15-gen-2-core-i5-1165g7-ram-16gb-ssd-512gb-Intel Iris Xe-156-inch-fhd",
+            "/lenovo-thinkpad-p15-gen-2-core-i5-1165g7-ram-16gb-ssd-512gb-t500-156-inch-fhd",
+          ],
+        ],
+      },
+      {
+        slug: "lenovo-thinkpad-t14-gen-3-core-i7-1260p-ram-16gb-512gb-14-fhd",
+        replaceHref: [
+          [
+            "/lenovo-thinkpad-x1-carbon-gen-10-core-i7-1260P",
+            "/lenovo-thinkpad-x1-carbon-gen-10-core-i7-1265u",
+          ],
+        ],
+      },
+      {
+        slug: "dell-precision-5570-core-i7-11850h-ram-16gb-ssd-512gb-rtx-a1000-156-inch-fhd",
+        replaceHref: [
+          [
+            "/dell-precision-7560-core-i7-12800H",
+            "/dell-precision-7560-core-i7-11850h",
+          ],
+          [
+            "/dell-precision-5560-core-i7-12800H-ram-16gb-ssd-512gb-nvidia-quadro-a2000-156-inch-fhd",
+            "/dell-precision-5560-core-i7-11850h-ram-16gb-ssd-512gb-nvidia-quadro-a2000-156-inch-fhd",
+          ],
+        ],
+      },
+      {
+        slug: "dell-inspiron-5320-core-i5-1240p",
+        replaceHref: [
+          [
+            "/dell-inspiron-5330-core-i5-1340p-ram-16gb-ssd-512gb-133-inch-25k",
+            "/dell-inspiron-5330-core-i7-1360p-ram-16gb-ssd-512gb-133-qhd",
+          ],
+        ],
+      },
+      {
+        slug: "hp-zbook-studio-15-g8-core-i7-11800h-ram-16gb-ssd-ssd-512gb-rtx-307ti-8gb-156-inch-4k-120hz",
+        replaceHref: [
+          [
+            "/lenovo-thinkpad-p1-gen-4-core-i7-11800h",
+            "/lenovo-thinkpad-p1-gen-4-core-i7-11850h",
+          ],
+        ],
+      },
+      {
+        slug: "lenovo-loq-15irx9-core-i5-13450hx-16gb-512gb-rtx-3050-6gb",
+        replaceHref: [
+          [
+            "/lenovo-loq-15iax9-core-i5-12450h-16gb-512gb-rtx-3050-6gb",
+            "/lenovo-loq-15iax9-core-i5-12450h-12gb-512gb-rtx-3050-6gb",
+          ],
+        ],
+      },
+      {
+        slug: "hp-probook-460-g11-ultra-5-125h-ram-8gb-ssd-256gb-16-fhd",
+        replaceHref: [
+          [
+            "/lenovo-ideapad-slim-3-15irh8-core-i7-13620h-ram-16gb-ssd-1tb-156inch-fhd",
+            "/lenovo-ideapad-slim-3-15irh8-core-i7-13620h-ram-16gb-ssd-512gb-156inch-fhd",
+          ],
+        ],
+      },
+      {
+        slug: "lenovo-ideapad-slim-5-15arp1-ryzen-7-7735hs-ram-16gb-ssd-512gb-radeon-680m-15-fhd",
+        replaceHref: [
+          [
+            "/lenovo-ideapad-slim-3-15irh8-core-i7-13620h-ram-16gb-ssd-1tb-156inch-fhd",
+            "/lenovo-ideapad-slim-3-15irh8-core-i7-13620h-ram-16gb-ssd-512gb-156inch-fhd",
+          ],
+        ],
+      },
+      {
+        slug: "dell-xps-15-9570-core-i7-8750h-ram-16gb-ssd-256gb-gtx-1050ti-4k-touch",
+        replaceHref: [
+          [
+            "/dell-xps-9510-core-i7-11800h-ram-32gb-ssd-1tb-rtx-3050ti-156-fhd",
+            "/dell-xps-9510-core-i7-11800h-ram-16gb-ssd-512b-rtx-3050-156-fhd",
+          ],
+        ],
+      },
+      {
+        slug: "dell-xps-15-9530-core-i7-13700h-ram-16gb-ssd-512gb-156-fhd",
+        replaceHref: [
+          [
+            "/dell-xps-9510-core-i7-11800h-ram-32gb-ssd-1tb-rtx-3050ti-156-fhd",
+            "/dell-xps-9510-core-i7-11800h-ram-16gb-ssd-512b-rtx-3050-156-fhd",
+          ],
+        ],
+      },
+      {
+        slug: "acer-nitro-5-an515-57-core-i5-11400h-16gb-512gb-rtx-3050-156-fhd-ips-144hz",
+        replaceHref: [
+          [
+            "/hp-victus-15-core-i5-12450h-16gb-512gb-rtx-3050-4gb-156-fhd-144hz",
+            "/hp-victus-15-core-i5-13420h-8gb-512gb-rtx-3050-6gb-156-fhd-144hz",
+          ],
+        ],
+      },
+      {
+        slug: "hp-gaming-victus-15-core-i5-13420h-16gb-512gb-rtx-3050-6gb-fhd-144hz",
+        replaceHref: [
+          [
+            "/hp-victus-15-core-i5-12450h-16gb-512gb-rtx-3050-4gb-156-fhd-144hz",
+            "/hp-victus-15-core-i5-13420h-8gb-512gb-rtx-3050-6gb-156-fhd-144hz",
+          ],
+        ],
+      },
+      {
+        slug: "dell-inspiron-5510-core-i5-11320h",
+        replaceHref: [
+          [
+            "/dell-inspiron-5518-core-i7-11390h-16gb-512gb-mx450-fhd-newoutlet",
+            "/dell-inspiron-15-5510-core-i7-11390h-ram-16gb-ssd-512gb-156-inch-fhd",
+          ],
+        ],
+      },
+    ],
+  },
+  {
+    // Kho 22/12/2026 (Sheet ngày 22/12 lúc 09:39).
+    id: "2026-12-22",
+    fixes: [
+      // T14 Gen 2 i7-1165G7 8/512 đã bán hết.
+      OUT("lenovo-thinkpad-t14-gen-2-core-i7-1165g7-ram-8gb-ssd-512gb-14-inch-fhd"),
+      {
+        // Kho R24 (SL=1): Dell Precision 7760 i7-11850H / 16GB / 512GB / RTX A3000 / 17.3" FHD (23tr5).
+        slug: "dell-precision-7760-core-i7-11850h",
+        name: "Dell Precision 7760 Core i7-11850H RAM 16GB SSD 512GB RTX A3000 17.3 inch FHD",
+        price: 23_490_000,
+        stockStatus: "con_hang",
+        options: null,
+        fields: {
+          ram: "16GB",
+          storage: "512GB SSD",
+          gpu: "NVIDIA RTX A3000 6GB",
+          screen: "17.3 inch",
+          resolution: "FHD (1920 x 1080)",
+          capacity: "16GB - 512GB",
+        },
+        replace: [
+          [/(RAM\s*)32\s?GB/gi, "$116GB"],
+          [/\b32\s?GB\b/g, "16GB"],
+          [/(NVIDIA\s+)?(Quadro\s+)?RTX\s*A5000(\s*16\s?GB)?/gi, "RTX A3000 6GB"],
+          [/4K(\s*UHD\+?)?(\s*Touch|\s*cảm ứng)?/gi, "FHD"],
+          [/3840\s*[x×]\s*2160/gi, "1920 x 1080"],
+        ],
+      },
+      {
+        // Kho R25-26: Precision 7560 thêm bản RTX A4000 (24tr5), giữ bản T1200 (19tr5).
+        slug: "dell-precision-7560-core-i7-11850h",
+        fields: { capacity: "T1200 - FHD" },
+        options: [{ label: "RTX A4000 - FHD", price: 24_490_000 }],
+      },
+      {
+        // Kho R106 (SL=1): XPS 7390 2in1 i7-1065G7 / 16GB / 256GB / FHD IPS cảm ứng (Trắng) sửa xong -> 15tr.
+        slug: "dell-xps-13-7390-2in1-core-i5-1035g1-ram-8gb-ssd-256gb-13-inch-fhd-touch",
+        fields: { capacity: "i5-1035G1 - 8GB - 256GB" },
+        options: [{ label: "i7-1065G7 - 16GB - 256GB (Trắng)", price: 14_990_000 }],
+      },
+      {
+        // Kho R169 (SL=1): ThinkPad T14s Gen 2 i7-1165G7 / 16GB / 1TB / 4K (13tr5).
+        slug: "lenovo-thinkpad-t14s-gen-2-core-i7-1165g7-ram-16gb-ssd-512gb-14-inch-4k",
+        newSlug: "lenovo-thinkpad-t14s-gen-2-core-i7-1165g7-ram-16gb-ssd-1tb-14-inch-4k",
+        name: "Lenovo ThinkPad T14s Gen 2 Core i7-1165G7 RAM 16GB SSD 1TB 14 inch 4K",
+        price: 13_490_000,
+        fields: { storage: "1TB SSD NVMe", capacity: "16GB - 1TB" },
+        replace: [
+          [/(SSD\s*)512\s?GB/gi, "$11TB"],
+          [/512\s?GB(\s*SSD)?/gi, "1TB$1"],
+        ],
+      },
+      {
+        // Kho R174 (SL=1): ThinkPad T14 Gen 3 bản i7-1260P đã bán, còn bản i7-1265U 16/512 FHD+ (16tr5).
+        slug: "lenovo-thinkpad-t14-gen-3-core-i7-1260p-ram-16gb-512gb-14-fhd",
+        newSlug: "lenovo-thinkpad-t14-gen-3-core-i7-1265u-ram-16gb-512gb-14-fhd",
+        name: "Lenovo ThinkPad T14 Gen 3 Core i7-1265U RAM 16GB 512GB 14'' FHD+",
+        fields: { cpu: "Intel Core i7-1265U", capacity: "i7-1265U - 16GB - 512GB" },
+        replace: [[/i7\s*-?\s*1260P/gi, "i7-1265U"]],
+      },
+    ],
+  },
 ];
 
 const TEXT_FIELDS = [
@@ -655,6 +864,17 @@ const TEXT_FIELDS = [
 
 function rep(s: string, rules: [RegExp, string][]): string {
   return rules.reduce((t, [re, to]) => t.replace(re, to), s);
+}
+
+/** Thay chữ trong chuỗi JSON của description NHƯNG giữ nguyên URL trong href=\"...\". */
+function repOutsideHref(jsonStr: string, rules: [RegExp, string][]): string {
+  const saved: string[] = [];
+  const masked = jsonStr.replace(/href=\\"[^"]*\\"/g, (m) => {
+    const idx = saved.push(m) - 1;
+    return `__HREF_PLACEHOLDER_${idx}__`;
+  });
+  const replaced = rep(masked, rules);
+  return replaced.replace(/__HREF_PLACEHOLDER_(\d+)__/g, (_, i) => saved[Number(i)]);
 }
 
 async function main() {
@@ -681,6 +901,7 @@ async function main() {
       }
       const data: Prisma.ProductUpdateInput = {};
       const rules = f.replace ?? [];
+      const hrefRules = f.replaceHref ?? [];
       if (rules.length) {
         for (const k of TEXT_FIELDS) {
           const v = p[k];
@@ -689,12 +910,15 @@ async function main() {
             if (n !== v) data[k] = n;
           }
         }
-        if (p.description != null) {
-          const old = JSON.stringify(p.description);
-          // Thay trong chuỗi JSON: các mẫu chỉ khớp chữ, không đụng ký tự JSON.
-          const n = rep(old, rules);
-          if (n !== old) data.description = JSON.parse(n);
+      }
+      if ((rules.length || hrefRules.length) && p.description != null) {
+        const old = JSON.stringify(p.description);
+        // Thay chữ ngoài href để không bao giờ làm hỏng URL nội bộ.
+        let n = rules.length ? repOutsideHref(old, rules) : old;
+        for (const [fromHref, toHref] of hrefRules) {
+          n = n.split(`href=\\"${fromHref}\\"`).join(`href=\\"${toHref}\\"`);
         }
+        if (n !== old) data.description = JSON.parse(n);
       }
       if (f.fields) Object.assign(data, f.fields);
       if (f.newSlug) data.slug = f.newSlug;

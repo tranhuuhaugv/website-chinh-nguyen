@@ -39,6 +39,22 @@ const nextConfig = {
       // Chỉ khớp khi CÓ slug phía sau -> /san-pham (trang danh sách) không bị đụng.
       { source: "/san-pham/:slug", destination: "/:slug", permanent: true },
       { source: "/danh-muc/:slug", destination: "/:slug", permanent: true },
+      // Danh mục đổi slug / sửa trùng tiền tố (giữ SEO qua 301).
+      {
+        source: "/laptop-do-hoa",
+        destination: "/laptop-do-hoa-ky-thuat",
+        permanent: true,
+      },
+      {
+        source: "/macbook-macbook-air",
+        destination: "/macbook-air",
+        permanent: true,
+      },
+      {
+        source: "/macbook-macbook-pro",
+        destination: "/macbook-pro",
+        permanent: true,
+      },
       // Trang SP đổi đường dẫn khi sửa theo kho (giữ link cũ qua 301).
       {
         source: "/dell-xps-13-plus-9320-core-i7-1260p-ram-32gb-ssd-1tb",
@@ -82,7 +98,12 @@ const nextConfig = {
       },
       {
         source: "/lenovo-thinkpad-p14s-gen-2-core-i7-1165g7-ram-16gb-ssd-512gb-quadro-t500-14-inch-fhd",
-        destination: "/lenovo-thinkpad-t14s-gen-2-core-i7-1165g7-ram-16gb-ssd-512gb-14-inch-4k",
+        destination: "/lenovo-thinkpad-t14s-gen-2-core-i7-1165g7-ram-16gb-ssd-1tb-14-inch-4k",
+        permanent: true,
+      },
+      {
+        source: "/lenovo-thinkpad-t14s-gen-2-core-i7-1165g7-ram-16gb-ssd-512gb-14-inch-4k",
+        destination: "/lenovo-thinkpad-t14s-gen-2-core-i7-1165g7-ram-16gb-ssd-1tb-14-inch-4k",
         permanent: true,
       },
       {
@@ -98,6 +119,11 @@ const nextConfig = {
       {
         source: "/dell-inspiron-3530-core-i5-1335u-16gb-512gb-ssd-156-fhd",
         destination: "/dell-inspiron-3530-core-i7-1355u-16gb-512gb-ssd-156-fhd",
+        permanent: true,
+      },
+      {
+        source: "/lenovo-thinkpad-t14-gen-3-core-i7-1260p-ram-16gb-512gb-14-fhd",
+        destination: "/lenovo-thinkpad-t14-gen-3-core-i7-1265u-ram-16gb-512gb-14-fhd",
         permanent: true,
       },
     ];
