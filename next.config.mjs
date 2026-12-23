@@ -126,6 +126,16 @@ const nextConfig = {
         destination: "/lenovo-thinkpad-t14-gen-3-core-i7-1265u-ram-16gb-512gb-14-fhd",
         permanent: true,
       },
+      {
+        source: "/dell-precision-7550-i7-1050h-ram-16gb-ss-512gb-rtx-3000-156inch-fhd",
+        destination: "/dell-precision-7550-core-i7-10850h-ram-16gb-ssd-512gb-rtx-a4000-156-inch-fhd",
+        permanent: true,
+      },
+      {
+        source: "/lenovo-thinkpad-p15-gen-1-core-i7-10850h-ram-16gb-ssd-512gb-quadro-t2000",
+        destination: "/lenovo-thinkpad-p15-gen-1-core-i7-10850h-ram-16gb-ssd-256gb-quadro-t2000",
+        permanent: true,
+      },
     ];
   },
 };

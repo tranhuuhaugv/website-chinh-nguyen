@@ -855,6 +855,44 @@ const BATCHES: { id: string; fixes: Fix[] }[] = [
       },
     ],
   },
+  {
+    // Kho 23/12/2026 (Sheet sửa chiều 22/12 lúc 14:56).
+    id: "2026-12-23",
+    fixes: [
+      {
+        // Kho: M7550 RTX A3000 (FHD & 4K) đã bán hết, chỉ còn bản RTX A4000 FHD (20tr5).
+        slug: "dell-precision-7550-i7-1050h-ram-16gb-ss-512gb-rtx-3000-156inch-fhd",
+        newSlug: "dell-precision-7550-core-i7-10850h-ram-16gb-ssd-512gb-rtx-a4000-156-inch-fhd",
+        name: "Dell Precision 7550 Core i7-10850H RAM 16GB SSD 512GB RTX A4000 15.6 inch FHD",
+        price: 20_490_000,
+        options: null,
+        fields: { gpu: "NVIDIA RTX A4000 8GB", capacity: "16GB - 512GB" },
+        replace: [[/(NVIDIA\s+)?(Quadro\s+)?RTX\s*A?3000(\s*6\s?GB)?/gi, "RTX A4000 8GB"]],
+      },
+      {
+        // Kho R23 (SL=1): Precision 7760 đổi lên RAM 32GB (24tr5).
+        slug: "dell-precision-7760-core-i7-11850h",
+        name: "Dell Precision 7760 Core i7-11850H RAM 32GB SSD 512GB RTX A3000 17.3 inch FHD",
+        price: 24_490_000,
+        fields: { ram: "32GB", capacity: "32GB - 512GB" },
+        replace: [
+          [/(RAM\s*)16\s?GB/gi, "$132GB"],
+          [/\b16\s?GB\b/g, "32GB"],
+        ],
+      },
+      {
+        // Kho R29 (SL=1): ThinkPad P15 Gen 1 T2000 đổi SSD 512GB -> 256GB (giữ giá 16tr9).
+        slug: "lenovo-thinkpad-p15-gen-1-core-i7-10850h-ram-16gb-ssd-512gb-quadro-t2000",
+        newSlug: "lenovo-thinkpad-p15-gen-1-core-i7-10850h-ram-16gb-ssd-256gb-quadro-t2000",
+        name: "Lenovo ThinkPad P15 Gen 1 Core i7-10850H RAM 16GB SSD 256GB Quadro T2000 15.6 inch FHD",
+        fields: { storage: "256GB SSD", capacity: "16GB - 256GB" },
+        replace: [
+          [/(SSD\s*)512\s?GB/gi, "$1256GB"],
+          [/512\s?GB(\s*SSD)?/gi, "256GB$1"],
+        ],
+      },
+    ],
+  },
 ];
 
 const TEXT_FIELDS = [
