@@ -893,6 +893,78 @@ const BATCHES: { id: string; fixes: Fix[] }[] = [
       },
     ],
   },
+  {
+    // Kho 26/12/2026 (gộp cả biến động 25/12 & 26/12 lúc 10:20).
+    id: "2026-12-26",
+    fixes: [
+      // ---- Đã bán hết hoàn toàn -> Hết hàng
+      OUT("dell-precision-m5550-core-i7-10850h"),
+      OUT("dell-xps-9370-core-i7-8650u"),
+      OUT("dell-gaming-g16-7620-core-i7-12700h-16gb-512gb-rtx-3060-6gb-16-inch-2k5-165hz"),
+      OUT("dell-xps-13-dx13260-2026-core-5-320-ram-16gb-ssd-512gb-134-inch-25k-120hz-touch"),
+
+      // ---- Bán hết 1 bản -> đổi cấu hình chính & bỏ option cũ
+      {
+        // Kho: M5560 i7 RTX A2000 FHD (19tr5) đã bán, chỉ còn bản T1200 4K cảm ứng (20tr5).
+        slug: "dell-precision-5560-core-i7-11850h-ram-16gb-ssd-512gb-nvidia-quadro-a2000-156-inch-fhd",
+        newSlug: "dell-precision-5560-core-i7-11850h-ram-16gb-ssd-512gb-t1200-156-inch-4k-touch",
+        name: "Dell Precision 5560 Core i7-11850H RAM 16GB SSD 512GB Quadro T1200 15.6 inch 4K Touch",
+        price: 20_490_000,
+        options: null,
+        fields: {
+          gpu: "NVIDIA Quadro T1200 4GB",
+          resolution: "4K UHD+ (3840 x 2400) Cảm ứng",
+          capacity: "16GB - 512GB",
+        },
+        replace: [
+          [/(NVIDIA\s+)?(Quadro\s+|RTX\s+)?A2000(\s*4\s?GB)?/gi, "Quadro T1200 4GB"],
+          [/FHD\+?|Full\s*HD/gi, "4K Touch"],
+          [/1920\s*[x×]\s*1200/gi, "3840 x 2400"],
+        ],
+      },
+      {
+        // Kho: XPS 15 9520 RTX 3050 (22tr) đã bán, chỉ còn bản RTX 3050Ti (22tr7).
+        slug: "dell-xps-15-9520-core-i7-12700h",
+        name: "Dell XPS 15 9520 Core i7-12700H 16GB 512GB RTX 3050Ti FHD+",
+        price: 22_690_000,
+        options: null,
+        fields: { gpu: "NVIDIA GeForce RTX 3050Ti 4GB", capacity: "16GB - 512GB" },
+        replace: [[/RTX\s*3050(?!\s*Ti)/gi, "RTX 3050Ti"]],
+      },
+      {
+        // Kho: T14 Gen 3 i7-1265U (16tr5) đã bán, chỉ còn bản i5-1245U 16/256 (12tr5) & 512GB (13tr5).
+        slug: "lenovo-thinkpad-t14-gen-3-core-i7-1265u-ram-16gb-512gb-14-fhd",
+        newSlug: "lenovo-thinkpad-t14-gen-3-core-i5-1245u-ram-16gb-256gb-14-fhd",
+        name: "Lenovo ThinkPad T14 Gen 3 Core i5-1245U RAM 16GB 256GB 14'' FHD+",
+        price: 12_490_000,
+        fields: { cpu: "Intel Core i5-1245U", storage: "256GB SSD", capacity: "16GB - 256GB" },
+        options: [{ label: "16GB - 512GB", price: 13_490_000 }],
+        replace: [
+          [/(Core\s+)?i7\s*-?\s*1265U/gi, "Core i5-1245U"],
+          [/(SSD\s*)512\s?GB/gi, "$1256GB"],
+          [/512\s?GB(\s*SSD)?/gi, "256GB$1"],
+        ],
+      },
+
+      // ---- Mới nhập về kho -> mở bán / thêm tùy chọn
+      {
+        // Kho R76: G15 5520 i7 / 16GB / 512GB / RTX 3050 / 15.6" 120Hz (21tr5).
+        slug: "dell-gaming-g15-5520-core-i7-12700h-16gb-512gb-rtx-3050",
+        name: "Dell Gaming G15 5520 Core i7-12700H 16GB 512GB RTX 3050 15.6'' FHD 120Hz",
+        price: 21_490_000,
+        stockStatus: "con_hang",
+        options: null,
+        fields: { refresh: "120Hz" },
+        replace: [[/144\s*Hz/gi, "120Hz"]],
+      },
+      {
+        // Kho R87: XPS 9380 i7 mới về thêm 1 máy 4K cảm ứng (12tr, đồng giá bản FHD).
+        slug: "dell-xps-13-9380-core-i7-8665u-16gb-ram-256gb-ssd-fhd",
+        fields: { capacity: "FHD" },
+        options: [{ label: "4K (Cảm ứng)", price: 11_990_000 }],
+      },
+    ],
+  },
 ];
 
 const TEXT_FIELDS = [

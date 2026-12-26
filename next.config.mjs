@@ -123,7 +123,12 @@ const nextConfig = {
       },
       {
         source: "/lenovo-thinkpad-t14-gen-3-core-i7-1260p-ram-16gb-512gb-14-fhd",
-        destination: "/lenovo-thinkpad-t14-gen-3-core-i7-1265u-ram-16gb-512gb-14-fhd",
+        destination: "/lenovo-thinkpad-t14-gen-3-core-i5-1245u-ram-16gb-256gb-14-fhd",
+        permanent: true,
+      },
+      {
+        source: "/lenovo-thinkpad-t14-gen-3-core-i7-1265u-ram-16gb-512gb-14-fhd",
+        destination: "/lenovo-thinkpad-t14-gen-3-core-i5-1245u-ram-16gb-256gb-14-fhd",
         permanent: true,
       },
       {
@@ -134,6 +139,11 @@ const nextConfig = {
       {
         source: "/lenovo-thinkpad-p15-gen-1-core-i7-10850h-ram-16gb-ssd-512gb-quadro-t2000",
         destination: "/lenovo-thinkpad-p15-gen-1-core-i7-10850h-ram-16gb-ssd-256gb-quadro-t2000",
+        permanent: true,
+      },
+      {
+        source: "/dell-precision-5560-core-i7-11850h-ram-16gb-ssd-512gb-nvidia-quadro-a2000-156-inch-fhd",
+        destination: "/dell-precision-5560-core-i7-11850h-ram-16gb-ssd-512gb-t1200-156-inch-4k-touch",
         permanent: true,
       },
     ];
