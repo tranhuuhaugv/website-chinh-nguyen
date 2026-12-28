@@ -965,6 +965,80 @@ const BATCHES: { id: string; fixes: Fix[] }[] = [
       },
     ],
   },
+  {
+    // Kho 28/12/2026 (Sheet sửa lúc 16:54 ngày 28/12).
+    id: "2026-12-28",
+    fixes: [
+      // ---- Đã bán hết hoàn toàn -> Hết hàng
+      OUT("dell-xps-15-9530-core-i7-13700h-ram-16gb-ssd-512gb-156-fhd"),
+      OUT("lenovo-legion-y7000x-2026-core-7-245hx-ram-16gb-ssd-512gb-rtx-5060-8gb-153-2k-oled-165hz"),
+      OUT("dell-xps-9315-2in1-core-i5-1230u-ram-16gb-ssd-512gb-3k-touch"),
+      OUT("dell-latitude-7350-2-in-1-core-ultra-7-165u"),
+      OUT("lenovo-thinkpad-t14s-gen-2-core-i7-1165g7-ram-16gb-ssd-1tb-14-inch-4k"),
+
+      // ---- Bán hết 1 tùy chọn -> bỏ option cũ
+      {
+        // XPS 15 9500 i7 hết bản FHD+ (16tr5), chỉ còn bản 4K Touch (17tr5).
+        slug: "dell-xps-15-9500-core-i7-10750h-ram-16gb-ssd-512gb-gtx-1650ti-156-inch-4k-touch",
+        options: null,
+        fields: { capacity: "16GB - 512GB" },
+      },
+      {
+        // Precision 7560 hết bản RTX A4000 (24tr5), chỉ còn bản T1200 FHD (19tr5).
+        slug: "dell-precision-7560-core-i7-11850h",
+        options: null,
+        fields: { capacity: "16GB - 512GB" },
+      },
+      {
+        // Kho sửa lại dòng 4K cảm ứng thành XPS 9370 -> XPS 9380 chỉ còn bản FHD.
+        slug: "dell-xps-13-9380-core-i7-8665u-16gb-ram-256gb-ssd-fhd",
+        options: null,
+        fields: { capacity: "16GB - 256GB" },
+      },
+
+      // ---- Mở bán lại / hàng mới về
+      {
+        // Kho R83 (SL=1): XPS 9370 i7-8550U / 16GB / 256GB / 4K cảm ứng (12tr).
+        slug: "dell-xps-9370-core-i7-8650u",
+        newSlug: "dell-xps-13-9370-core-i7-8550u-ram-16gb-ssd-256gb-133-inch-4k-touch",
+        name: "Dell XPS 13 9370 Core i7-8550U RAM 16GB SSD 256GB 13.3 inch 4K Touch",
+        price: 11_990_000,
+        stockStatus: "con_hang",
+        options: null,
+        fields: {
+          cpu: "Intel Core i7-8550U",
+          ram: "16GB",
+          resolution: "4K UHD (3840 x 2160) Cảm ứng",
+          capacity: "16GB - 256GB",
+        },
+        replace: [
+          [/i7\s*-?\s*8650U/gi, "i7-8550U"],
+          [/(RAM\s*)8\s?GB/gi, "$116GB"],
+          [/\b8\s?GB\b/g, "16GB"],
+          [/Full\s*HD|FHD/g, "4K Touch"],
+          [/1920\s*[x×]\s*1080/gi, "3840 x 2160"],
+        ],
+      },
+      {
+        // Kho R88 (SL=1): XPS 9310 i7-1185G7 / 16GB / 256GB / 4K cảm ứng Trắng (15tr5).
+        slug: "dell-xps-13-9310-core-i7-1185g7-ram-16gb-ssd-512gb-134-4k-uhd-oled-touch",
+        newSlug: "dell-xps-13-9310-core-i7-1185g7-ram-16gb-ssd-256gb-134-4k-uhd-touch-trang",
+        name: 'Dell XPS 13 9310 Core i7-1185G7 RAM 16GB SSD 256GB 13.4" 4K UHD+ Touch (Trắng)',
+        price: 15_490_000,
+        stockStatus: "con_hang",
+        options: null,
+        fields: {
+          storage: "256GB SSD NVMe",
+          capacity: "16GB - 256GB",
+          color: "Trắng",
+        },
+        replace: [
+          [/(SSD\s*)512\s?GB/gi, "$1256GB"],
+          [/512\s?GB(\s*SSD)?/gi, "256GB$1"],
+        ],
+      },
+    ],
+  },
 ];
 
 const TEXT_FIELDS = [

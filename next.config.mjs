@@ -146,6 +146,16 @@ const nextConfig = {
         destination: "/dell-precision-5560-core-i7-11850h-ram-16gb-ssd-512gb-t1200-156-inch-4k-touch",
         permanent: true,
       },
+      {
+        source: "/dell-xps-9370-core-i7-8650u",
+        destination: "/dell-xps-13-9370-core-i7-8550u-ram-16gb-ssd-256gb-133-inch-4k-touch",
+        permanent: true,
+      },
+      {
+        source: "/dell-xps-13-9310-core-i7-1185g7-ram-16gb-ssd-512gb-134-4k-uhd-oled-touch",
+        destination: "/dell-xps-13-9310-core-i7-1185g7-ram-16gb-ssd-256gb-134-4k-uhd-touch-trang",
+        permanent: true,
+      },
     ];
   },
 };
