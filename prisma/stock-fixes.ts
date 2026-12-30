@@ -1039,6 +1039,82 @@ const BATCHES: { id: string; fixes: Fix[] }[] = [
       },
     ],
   },
+  {
+    // Kho 30/12/2026 (Sheet cập nhật 18:29 ngày 29/12).
+    id: "2026-12-30",
+    fixes: [
+      // ThinkPad T14 Gen 1 i7-10610U 16/256 FHD Touch đã bán hết.
+      OUT("lenovo-thinkpad-t14-gen-1-core-i7-10610u-ram-16gb-ssd-256gb-14-inch-fhd-touch"),
+      {
+        // Kho R159 (SL=4): ThinkPad X1 Yoga Gen 7 i5-1245U / 16GB / 256GB / FHD+ xoay 360 (13tr8).
+        slug: "lenovo-thinkpad-x1-yoga-gen-7-core-i5-1250p",
+        newSlug: "lenovo-thinkpad-x1-yoga-gen-7-core-i5-1245u-ram-16gb-ssd-256gb-fhd-touch",
+        name: "Lenovo ThinkPad X1 Yoga Gen 7 Core i5-1245U RAM 16GB SSD 256GB 14 inch FHD+ Touch 360°",
+        price: 13_790_000,
+        stockStatus: "con_hang",
+        options: null,
+        fields: {
+          cpu: "Intel Core i5-1245U",
+          storage: "256GB SSD NVMe",
+          resolution: "FHD+ (1920 x 1200) Cảm ứng xoay 360°",
+          capacity: "16GB - 256GB",
+        },
+        replace: [
+          [/i5\s*-?\s*1250P/gi, "i5-1245U"],
+          [/(SSD\s*)512\s?GB/gi, "$1256GB"],
+          [/512\s?GB(\s*SSD)?/gi, "256GB$1"],
+          [/2K(\s*Touch)?/gi, "FHD+$1"],
+        ],
+      },
+      {
+        // Kho R161 (SL=1): ThinkPad T14s Gen 2 i7-1185G7 / 16GB / 256GB / 14" 4K (12tr5).
+        slug: "lenovo-thinkpad-t14s-gen-2-core-i7-1165g7-ram-16gb-ssd-1tb-14-inch-4k",
+        newSlug: "lenovo-thinkpad-t14s-gen-2-core-i7-1185g7-ram-16gb-ssd-256gb-14-inch-4k",
+        name: "Lenovo ThinkPad T14s Gen 2 Core i7-1185G7 RAM 16GB SSD 256GB 14 inch 4K",
+        price: 12_490_000,
+        stockStatus: "con_hang",
+        options: null,
+        fields: {
+          cpu: "Intel Core i7-1185G7",
+          storage: "256GB SSD NVMe",
+          capacity: "16GB - 256GB",
+        },
+        replace: [
+          [/i7\s*-?\s*1165G7/gi, "i7-1185G7"],
+          [/(SSD\s*)1\s?TB/gi, "$1256GB"],
+          [/\b1\s?TB(\s*SSD)?/gi, "256GB$1"],
+        ],
+      },
+      {
+        // Kho R165 (SL=1): ThinkPad T14s Gen 3 i7-1265U / 16GB / 256GB / FHD (14tr5).
+        slug: "lenovo-thinkpad-t14s-gen-3-core-i7-1260p-ram-16gb-ssd-512gb-14-inch-fhd",
+        newSlug: "lenovo-thinkpad-t14s-gen-3-core-i7-1265u-ram-16gb-ssd-256gb-14-inch-fhd",
+        name: "Lenovo ThinkPad T14s Gen 3 Core i7-1265U RAM 16GB SSD 256GB 14 inch FHD+",
+        price: 14_490_000,
+        stockStatus: "con_hang",
+        options: null,
+        fields: {
+          cpu: "Intel Core i7-1265U",
+          storage: "256GB SSD NVMe",
+          capacity: "16GB - 256GB",
+        },
+        replace: [
+          [/i7\s*-?\s*1260P/gi, "i7-1265U"],
+          [/(SSD\s*)512\s?GB/gi, "$1256GB"],
+          [/512\s?GB(\s*SSD)?/gi, "256GB$1"],
+        ],
+      },
+      {
+        // Kho R166 (SL=1): ThinkPad T14 Gen 3 nhập lại bản i7-1265U 16/512 (16tr5).
+        slug: "lenovo-thinkpad-t14-gen-3-core-i5-1245u-ram-16gb-256gb-14-fhd",
+        fields: { capacity: "i5-1245U (16GB - 256GB)" },
+        options: [
+          { label: "i5-1245U (16GB - 512GB)", price: 13_490_000 },
+          { label: "i7-1265U (16GB - 512GB)", price: 16_490_000 },
+        ],
+      },
+    ],
+  },
 ];
 
 const TEXT_FIELDS = [

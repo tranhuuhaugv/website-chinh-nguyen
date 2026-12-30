@@ -98,12 +98,17 @@ const nextConfig = {
       },
       {
         source: "/lenovo-thinkpad-p14s-gen-2-core-i7-1165g7-ram-16gb-ssd-512gb-quadro-t500-14-inch-fhd",
-        destination: "/lenovo-thinkpad-t14s-gen-2-core-i7-1165g7-ram-16gb-ssd-1tb-14-inch-4k",
+        destination: "/lenovo-thinkpad-t14s-gen-2-core-i7-1185g7-ram-16gb-ssd-256gb-14-inch-4k",
         permanent: true,
       },
       {
         source: "/lenovo-thinkpad-t14s-gen-2-core-i7-1165g7-ram-16gb-ssd-512gb-14-inch-4k",
-        destination: "/lenovo-thinkpad-t14s-gen-2-core-i7-1165g7-ram-16gb-ssd-1tb-14-inch-4k",
+        destination: "/lenovo-thinkpad-t14s-gen-2-core-i7-1185g7-ram-16gb-ssd-256gb-14-inch-4k",
+        permanent: true,
+      },
+      {
+        source: "/lenovo-thinkpad-t14s-gen-2-core-i7-1165g7-ram-16gb-ssd-1tb-14-inch-4k",
+        destination: "/lenovo-thinkpad-t14s-gen-2-core-i7-1185g7-ram-16gb-ssd-256gb-14-inch-4k",
         permanent: true,
       },
       {
@@ -154,6 +159,16 @@ const nextConfig = {
       {
         source: "/dell-xps-13-9310-core-i7-1185g7-ram-16gb-ssd-512gb-134-4k-uhd-oled-touch",
         destination: "/dell-xps-13-9310-core-i7-1185g7-ram-16gb-ssd-256gb-134-4k-uhd-touch-trang",
+        permanent: true,
+      },
+      {
+        source: "/lenovo-thinkpad-x1-yoga-gen-7-core-i5-1250p",
+        destination: "/lenovo-thinkpad-x1-yoga-gen-7-core-i5-1245u-ram-16gb-ssd-256gb-fhd-touch",
+        permanent: true,
+      },
+      {
+        source: "/lenovo-thinkpad-t14s-gen-3-core-i7-1260p-ram-16gb-ssd-512gb-14-inch-fhd",
+        destination: "/lenovo-thinkpad-t14s-gen-3-core-i7-1265u-ram-16gb-ssd-256gb-14-inch-fhd",
         permanent: true,
       },
     ];
