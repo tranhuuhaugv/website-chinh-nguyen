@@ -14,7 +14,9 @@ const ALLOWED = new Set([
   // Bật trang "Website đang hoàn thiện" thay cho trang chủ.
   "comingSoon",
   "flashSaleEnabled",
-  // Giao diện Giáng Sinh (tuyết rơi, dây đèn, tông màu lễ hội toàn site)
+  // Giao diện mùa lễ hội ("none" | "christmas" | "tet2027")
+  "seasonalTheme",
+  // Khóa cũ cho Giáng Sinh (giữ để tương thích ngược)
   "christmasThemeEnabled",
   // Lịch Flash Sale (giờ VN, dạng "YYYY-MM-DDTHH:mm"). Trống = không giới hạn.
   "flashSaleStart",

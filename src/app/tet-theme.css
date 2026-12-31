@@ -1,0 +1,223 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   GIAO DIỆN TẾT ĐINH MÙI 2027 — LAPTOP CHÍNH NGUYỄN ("Xuân Đinh Mùi Sang Trọng")
+   Chỉ kích hoạt khi <html class="theme-tet"> được bật từ Admin > Cài đặt.
+   - Nền kem ấm nhẹ, giữ thẻ sản phẩm trắng sạch để ảnh laptop nổi bật.
+   - Tối ưu GPU: chỉ animate transform & opacity, không animate filter/box-shadow.
+   - Mobile (< 768px) tự giảm số cánh hoa để mượt và tiết kiệm pin.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+html.theme-tet body {
+  background-color: #fdfbf7;
+  background-image:
+    radial-gradient(
+      ellipse 88% 360px at 50% 0%,
+      rgba(185, 28, 28, 0.075),
+      transparent 72%
+    ),
+    radial-gradient(
+      circle at 10% 22%,
+      rgba(245, 180, 35, 0.075),
+      transparent 34%
+    ),
+    radial-gradient(
+      circle at 90% 18%,
+      rgba(244, 114, 182, 0.05),
+      transparent 32%
+    );
+}
+
+/* ─── Header: Strip thông báo đỏ nhung + viền vàng kim ──────────────────── */
+html.theme-tet header > div:first-child {
+  background: linear-gradient(90deg, #5c0810 0%, #99131d 50%, #5c0810 100%) !important;
+  color: #fef3c7 !important;
+  border-bottom: 1.5px solid rgba(245, 197, 66, 0.6);
+}
+
+html.theme-tet header > div:first-child svg {
+  color: #facc15 !important;
+}
+
+/* Thanh chính header: trắng kem ngà + viền đỏ vàng mảnh */
+html.theme-tet header > div:nth-child(2) {
+  background: rgba(255, 253, 249, 0.97) !important;
+  border-bottom-color: rgba(180, 22, 32, 0.16) !important;
+  box-shadow: 0 4px 20px rgba(124, 15, 22, 0.06);
+}
+
+/* Nút Hotline trên Header: tông đỏ son & vàng kim */
+html.theme-tet header a[href^="tel:"] {
+  background: #fff5f2 !important;
+  box-shadow: inset 0 0 0 1px rgba(185, 28, 28, 0.22) !important;
+}
+html.theme-tet header a[href^="tel:"]:hover {
+  background: #ffe8e2 !important;
+}
+html.theme-tet header a[href^="tel:"] > span:first-child {
+  background: linear-gradient(135deg, #d92626, #99131d) !important;
+}
+html.theme-tet header a[href^="tel:"] > span:last-child > span:last-child {
+  color: #b41620 !important;
+}
+
+/* ─── Hero Slider: khung viền vàng kim + bóng đỏ ấm ─────────────────────── */
+html.theme-tet main > section:first-of-type .rounded-2xl {
+  box-shadow:
+    0 18px 42px rgba(124, 15, 22, 0.16),
+    0 0 0 2px rgba(245, 197, 66, 0.58) !important;
+}
+
+/* ─── Flash Sale -> Lì Xì Flash Sale Tết (Đỏ rượu vang + Vàng đồng + Kem ấm) ─ */
+html.theme-tet .xmas-flash-sale {
+  background: linear-gradient(
+    135deg,
+    #640912 0%,
+    #a9151e 48%,
+    #cf2323 100%
+  ) !important;
+  box-shadow:
+    0 14px 36px rgba(124, 15, 22, 0.26),
+    0 0 0 1.5px rgba(245, 197, 66, 0.55) !important;
+}
+
+html.theme-tet .xmas-flash-sale .text-\[\#0B3BB8\] {
+  color: #9e121b !important;
+}
+
+html.theme-tet .xmas-flash-sale .from-\[\#F3F7FE\] {
+  background: linear-gradient(180deg, #fffbf5 0%, #fdefe2 100%) !important;
+}
+
+/* ─── Thanh điểm nhấn cạnh tiêu đề mục (SectionHead) ────────────────────── */
+html.theme-tet main span.from-green.to-green-dd {
+  background: linear-gradient(180deg, #d92626 0%, #9e121b 62%, #f5b82e 100%) !important;
+}
+
+/* ─── Tab lọc hãng đang chọn (Sản phẩm nổi bật) ─────────────────────────── */
+html.theme-tet button.from-green-d.to-green {
+  background: linear-gradient(90deg, #9e121b 0%, #d42027 100%) !important;
+  box-shadow:
+    0 4px 14px rgba(180, 22, 32, 0.3),
+    inset 0 0 0 1px rgba(245, 197, 66, 0.38) !important;
+}
+
+/* ─── Thẻ sản phẩm: giữ nền trắng sạch, hover ánh đỏ vàng xuân ──────────── */
+html.theme-tet article.rounded-2xl {
+  border-color: #f0e6dd;
+}
+html.theme-tet article.rounded-2xl:hover {
+  border-color: rgba(212, 32, 39, 0.34);
+  box-shadow:
+    0 14px 32px -12px rgba(158, 18, 27, 0.22),
+    0 0 0 1px rgba(245, 197, 66, 0.45);
+}
+
+/* ─── Khối Thu Cũ Đổi Mới: Xanh thương hiệu Chính Nguyễn pha Đỏ Tết + viền vàng ─ */
+html.theme-tet main div.from-green-d.to-green-dd {
+  background: linear-gradient(
+    130deg,
+    #073a1e 0%,
+    #0b5e2c 46%,
+    #8e111b 100%
+  ) !important;
+  box-shadow:
+    0 18px 40px rgba(11, 94, 44, 0.2),
+    0 0 0 1.5px rgba(245, 197, 66, 0.45) !important;
+}
+
+/* ─── Footer: Đêm xuân sơn mài ấm áp + Dải Hotline Đỏ-Vàng-Xanh ─────────── */
+html.theme-tet footer {
+  background: linear-gradient(180deg, #160b0d 0%, #240d11 100%) !important;
+}
+
+html.theme-tet footer .from-green-d.via-green.to-green-d {
+  background: linear-gradient(
+    90deg,
+    #7b0d16 0%,
+    #b41620 48%,
+    #0b5e2c 100%
+  ) !important;
+  box-shadow:
+    0 16px 40px rgba(124, 15, 22, 0.3),
+    0 0 0 1px rgba(245, 197, 66, 0.42) !important;
+}
+
+/* ─── Đèn lồng đỏ lắc nhẹ hai góc trên (chỉ animate transform) ──────────── */
+@keyframes tet-lantern-sway {
+  0%,
+  100% {
+    transform: rotate(-3.5deg);
+  }
+  50% {
+    transform: rotate(3.5deg);
+  }
+}
+
+.tet-lantern-left {
+  transform-origin: 50% 0%;
+  animation: tet-lantern-sway 4.4s ease-in-out infinite;
+}
+
+.tet-lantern-right {
+  transform-origin: 50% 0%;
+  animation: tet-lantern-sway 4.8s ease-in-out -1.8s infinite;
+}
+
+/* ─── Hiệu ứng cánh hoa mai vàng & hoa đào hồng rơi nhẹ (GPU transform) ─── */
+@keyframes tet-petal-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(var(--drift, 22px), 50vh, 0) rotate(165deg);
+  }
+  100% {
+    transform: translate3d(calc(var(--drift, 22px) * -0.5), 108vh, 0) rotate(340deg);
+  }
+}
+
+.tet-petal {
+  position: fixed;
+  top: -24px;
+  left: var(--x, 50%);
+  width: var(--w, 10px);
+  height: var(--h, 7px);
+  border-radius: 75% 15% 75% 15%;
+  opacity: var(--opacity, 0.72);
+  pointer-events: none;
+  z-index: 45;
+  will-change: transform;
+  animation: tet-petal-fall var(--dur, 13s) linear var(--delay, 0s) infinite;
+}
+
+.tet-petal-mai {
+  background: radial-gradient(
+    circle at 35% 35%,
+    #fef08a 0%,
+    #facc15 55%,
+    #eab308 100%
+  );
+}
+
+.tet-petal-dao {
+  background: radial-gradient(
+    circle at 35% 35%,
+    #ffe4e6 0%,
+    #fda4af 55%,
+    #fb7185 100%
+  );
+}
+
+/* Trên mobile chỉ giữ 6 cánh hoa chính để mượt và tiết kiệm pin */
+@media (max-width: 767px) {
+  .tet-petal-desktop {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tet-petal,
+  .tet-lantern-left,
+  .tet-lantern-right {
+    animation: none !important;
+  }
+}

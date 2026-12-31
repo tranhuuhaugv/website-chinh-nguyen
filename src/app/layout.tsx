@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import "./christmas-theme.css";
-import { ChristmasTheme } from "@/components/ChristmasTheme";
+import "./tet-theme.css";
+import { SeasonalTheme } from "@/components/SeasonalTheme";
 import { CartProvider } from "@/components/cart/CartContext";
 import { SiteSettingsProvider } from "@/components/SiteSettingsContext";
 import { VisitorTracker } from "@/components/VisitorTracker";
@@ -67,7 +68,7 @@ export default function RootLayout({
   return (
     <html lang="vi" className={inter.variable}>
       <body className="font-sans antialiased pb-[54px] lg:pb-0">
-        <ChristmasTheme />
+        <SeasonalTheme />
         <SiteSettingsProvider>
           <CartProvider>
             {children}

@@ -11,6 +11,7 @@ import { Header } from "@/components/Header";
 import { HeroSlider } from "@/components/HeroSlider";
 import { HomeIntro } from "@/components/HomeIntro";
 import { SideBanners } from "@/components/SideBanners";
+import { resolveSeasonalTheme } from "@/components/SeasonalTheme";
 import { TradeInCTA } from "@/components/TradeInCTA";
 import { CompareBar } from "@/components/compare/CompareBar";
 import { CompareProvider } from "@/components/compare/CompareContext";
@@ -134,6 +135,7 @@ export default async function HomePage() {
     flashStart,
     flashEnd,
     aboutPhotos,
+    seasonalTheme,
   ] = await Promise.all([
     getFlashSaleProducts(),
     getFeaturedProducts(),
@@ -147,6 +149,7 @@ export default async function HomePage() {
     getSetting("flashSaleStart"),
     getSetting("flashSaleEnd"),
     getAboutPhotos(),
+    resolveSeasonalTheme(),
   ]);
   const jsonLd = buildJsonLd(stores, aboutPhotos[0]);
   // Lịch Flash Sale theo giờ VN ("YYYY-MM-DDTHH:mm"). So sánh chuỗi (cùng định
@@ -175,9 +178,14 @@ export default async function HomePage() {
         left={SIDE_BANNERS[0]}
         right={SIDE_BANNERS[1]}
         images={sideBanners}
+        seasonalTheme={seasonalTheme}
       />
       <main>
-        <HeroSlider slides={HERO_SLIDES} imageSlides={heroBanners} />
+        <HeroSlider
+          slides={HERO_SLIDES}
+          imageSlides={heroBanners}
+          seasonalTheme={seasonalTheme}
+        />
         {flashOn && (
           <FlashSale
             flashProducts={flashProducts}

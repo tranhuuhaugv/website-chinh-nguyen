@@ -4,6 +4,8 @@ import { SettingImage } from "@/components/admin/SettingImage";
 import { FlashSaleSchedule } from "@/components/admin/FlashSaleSchedule";
 import { NeedsManager } from "@/components/admin/NeedsManager";
 import { SettingsTabs } from "@/components/admin/SettingsTabs";
+import { SeasonalThemeSelector } from "@/components/admin/SeasonalThemeSelector";
+import { resolveSeasonalTheme } from "@/components/SeasonalTheme";
 import { getNeeds, getSetting } from "@/lib/data";
 import { SITE } from "@/lib/site";
 
@@ -20,11 +22,6 @@ const DISPLAY_OPTIONS: { key: string; title: string; desc: string }[] = [
     key: "flashSaleEnabled",
     title: "Khối Flash Sale",
     desc: "Bật/tắt hiển thị khối Flash Sale trên trang chủ.",
-  },
-  {
-    key: "christmasThemeEnabled",
-    title: "Giao diện Giáng Sinh",
-    desc: "Bật tông màu lễ hội Giáng Sinh, dây đèn nhấp nháy và tuyết rơi nhẹ trên toàn website (không áp dụng khu vực quản trị).",
   },
 ];
 
@@ -125,6 +122,7 @@ export default async function AdminSettingsPage() {
     needs,
     flashStart,
     flashEnd,
+    seasonalTheme,
   ] = await Promise.all([
     Promise.all(DISPLAY_OPTIONS.map((o) => getSetting(o.key))),
     Promise.all(CERT_OPTIONS.map((o) => getSetting(o.key))),
@@ -135,6 +133,7 @@ export default async function AdminSettingsPage() {
     getNeeds(),
     getSetting("flashSaleStart"),
     getSetting("flashSaleEnd"),
+    resolveSeasonalTheme(),
   ]);
 
   const hasTracking = trackingValues.some((v) => Boolean(v?.trim()));
@@ -172,6 +171,17 @@ export default async function AdminSettingsPage() {
                     />
                   </div>
                 ))}
+              </section>
+
+              <section className="rounded-2xl border border-line/90 bg-white p-5 shadow-card">
+                <h2 className="text-[15px] font-bold text-ink">
+                  Giao diện mùa lễ hội
+                </h2>
+                <p className="mb-4 mt-0.5 text-[13px] text-muted">
+                  Chọn giao diện lễ hội hiển thị trên toàn website (tự động bỏ
+                  qua khu vực quản trị).
+                </p>
+                <SeasonalThemeSelector initial={seasonalTheme} />
               </section>
 
               <section className="rounded-2xl border border-line/90 bg-white p-5 shadow-card">
