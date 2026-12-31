@@ -1115,6 +1115,40 @@ const BATCHES: { id: string; fixes: Fix[] }[] = [
       },
     ],
   },
+  {
+    // Kho 31/12/2026 (Sheet cập nhật 07:42 sáng 31/12).
+    id: "2026-12-31",
+    fixes: [
+      // ---- Đã bán hết -> Hết hàng
+      OUT("dell-xps-15-9520-core-i7-12700h"),
+      OUT("acer-predator-helios-neo-16-core-i5-13500hx-ram-16gb-ssd-512gb-rtx-4050-6gb"),
+      OUT("dell-vostro-5625-ryzen-5-5625u-ram-16gb-ssd-512gb-16-inch-fhd"),
+
+      // ---- Về lại hàng / đổi cấu hình / thêm option
+      {
+        // Kho R67 (SL=2): Legion 5 15IAX11 2026 về lại hàng (41tr5).
+        slug: "lenovo-legion-y7000x-2026-core-7-245hx-ram-16gb-ssd-512gb-rtx-5060-8gb-153-2k-oled-165hz",
+        price: 41_490_000,
+        stockStatus: "con_hang",
+      },
+      {
+        // Kho R51 (SL=1): ThinkPad X1 Extreme Gen 4 i9 nâng SSD 512GB -> 1TB (giữ giá 32tr).
+        slug: "lenovo-thinkpad-x1-extreme-gen-4-core-i9-11950h",
+        name: "Lenovo ThinkPad X1 Extreme Gen 4 Core i9 11950H 32GB 1TB RTX 3080 16 inch 2.5K",
+        fields: { storage: "1TB SSD NVMe", capacity: "32GB - 1TB" },
+        replace: [
+          [/(SSD\s*)512\s?GB/gi, "$11TB"],
+          [/512\s?GB(\s*SSD)?/gi, "1TB$1"],
+        ],
+      },
+      {
+        // Kho R83 (SL=1): XPS 9370 i7 về thêm bản 8GB / 256GB / FHD gương (11tr).
+        slug: "dell-xps-13-9370-core-i7-8550u-ram-16gb-ssd-256gb-133-inch-4k-touch",
+        fields: { capacity: "16GB - 256GB - 4K Touch" },
+        options: [{ label: "8GB - 256GB - FHD", price: 10_990_000 }],
+      },
+    ],
+  },
 ];
 
 const TEXT_FIELDS = [
