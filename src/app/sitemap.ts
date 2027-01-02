@@ -4,6 +4,7 @@ import {
   getSitemapPosts,
   getBrands,
   getCategories,
+  getCategoryCounts,
   getPolicyLinks,
 } from "@/lib/data";
 import { HIDDEN_CATEGORY_SLUGS } from "@/lib/site";
@@ -14,13 +15,15 @@ import { SITE_URL } from "@/lib/seo";
 // lastModified dùng ngày THẬT (sản phẩm: updatedAt, bài viết: createdAt); trang
 // không có ngày thì bỏ trống — ghi "now" cho mọi URL khiến Google bỏ qua trường này.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [products, categories, brands, posts, policyLinks] = await Promise.all([
-    getSitemapProducts(),
-    getCategories(),
-    getBrands(),
-    getSitemapPosts(),
-    getPolicyLinks(),
-  ]);
+  const [products, categories, brands, categoryCounts, posts, policyLinks] =
+    await Promise.all([
+      getSitemapProducts(),
+      getCategories(),
+      getBrands(),
+      getCategoryCounts(),
+      getSitemapPosts(),
+      getPolicyLinks(),
+    ]);
 
   const productUrls = products.map((p) => ({
     url: `${SITE_URL}/${p.slug}`,
@@ -30,10 +33,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   // Danh mục + trang hãng (hãng có thể chưa có bản ghi danh mục riêng).
+  // Bỏ các danh mục rỗng (0 sản phẩm) khỏi sitemap để tránh thin content;
+  // khi thêm sản phẩm vào danh mục đó sẽ tự xuất hiện lại.
   const listSlugs = Array.from(
     new Set(
       [...categories.map((c) => c.slug), ...brands.map((b) => b.slug)].filter(
-        (s) => !HIDDEN_CATEGORY_SLUGS.has(s),
+        (s) => !HIDDEN_CATEGORY_SLUGS.has(s) && (categoryCounts[s] ?? 0) > 0,
       ),
     ),
   );
@@ -71,7 +76,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     ...[
       "/san-pham",
-      "/build-pc",
       "/blog",
       "/gioi-thieu",
       "/lien-he",

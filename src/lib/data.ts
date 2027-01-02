@@ -611,8 +611,9 @@ export async function getProductCategoryOptions(): Promise<
  * theo `condition`; nhu cầu theo `needs`.
  */
 export async function getCategoryCounts(): Promise<Record<string, number>> {
-  const [cats, products] = await Promise.all([
+  const [cats, brands, products] = await Promise.all([
     getCategories(),
+    getBrands(),
     getAllProducts(),
   ]);
   const brandSlug = (b: string) => b.toLowerCase().replace(/[^a-z0-9]+/g, "-");
@@ -622,6 +623,9 @@ export async function getCategoryCounts(): Promise<Record<string, number>> {
     "laptop-van-phong": "van-phong",
   };
   const counts: Record<string, number> = {};
+  for (const b of brands) {
+    counts[b.slug] = products.filter((p) => brandSlug(p.brand) === b.slug).length;
+  }
   for (const c of cats) {
     let n = 0;
     if (normGroup(c.group) === "dong-may") {
@@ -632,10 +636,16 @@ export async function getCategoryCounts(): Promise<Record<string, number>> {
       n = products.filter((p) => p.condition === "new").length;
     } else if (c.slug === "laptop-cu") {
       n = products.filter((p) => (p.condition ?? "used") === "used").length;
-    } else if (NEED_BY_SLUG[c.slug]) {
-      n = products.filter((p) =>
-        (p.needs ?? []).includes(NEED_BY_SLUG[c.slug]),
-      ).length;
+    } else if (isNeedCategory(c) || NEED_BY_SLUG[c.slug]) {
+      const legacy = NEED_BY_SLUG[c.slug];
+      n = products.filter((p) => {
+        const needs = p.needs ?? [];
+        return (
+          needs.includes(c.slug) ||
+          (legacy ? needs.includes(legacy) : false) ||
+          p.category === c.slug
+        );
+      }).length;
     } else {
       // Danh mục gán trực tiếp (PC, Màn hình, hoặc danh mục admin tự thêm).
       n = products.filter((p) => p.category === c.slug).length;
@@ -814,8 +824,19 @@ async function getNavCategoriesRaw(): Promise<{
   const extraBrandCats = cats
     .filter((c) => isBrandCat(c) && !haveSlug.has(c.slug))
     .map(pick);
+  // Ưu tiên thứ tự sort admin đã sắp xếp ở mục Danh mục; hãng chưa có bản ghi
+  // Category đứng sau theo alphabet.
+  const catRank = new Map(cats.map((c, idx) => [c.slug, idx]));
+  const sortedBrands = [...realBrands, ...extraBrandCats].sort((a, b) => {
+    const ra = catRank.get(a.slug);
+    const rb = catRank.get(b.slug);
+    if (ra !== undefined && rb !== undefined) return ra - rb;
+    if (ra !== undefined) return -1;
+    if (rb !== undefined) return 1;
+    return a.name.localeCompare(b.name, "vi");
+  });
   return {
-    brands: [...realBrands, ...extraBrandCats],
+    brands: sortedBrands,
     needs: cats.filter(isNeedCategory).map(pick),
     others: cats
       .filter((c) => !isBrandCat(c) && !isNeedCategory(c))

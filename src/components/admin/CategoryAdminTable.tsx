@@ -15,8 +15,10 @@ import {
 import Image from "next/image";
 import type { Category } from "@/lib/types";
 import { normGroup } from "@/lib/category-groups";
+import { HIDDEN_CATEGORY_SLUGS } from "@/lib/site";
 import { formatPrice } from "@/lib/format";
 import type { AdminProduct } from "./ProductAdminList";
+import { HomeCategoryOrder } from "./HomeCategoryOrder";
 
 // Quản lý danh mục — TÁCH THEO NHÓM cho rõ:
 //  - Thương hiệu: hãng (Dell, HP…) có cây dòng máy con (Dell XPS…).
@@ -103,6 +105,32 @@ export function CategoryAdminTable({
   const [busy, setBusy] = useState<string | null>(null);
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [allOpen, setAllOpen] = useState(true);
+  const [tab, setTab] = useState<"tree" | "homeOrder">("tree");
+
+  // Danh sách "Danh mục nổi bật" hiện trên trang chủ (giống hệt lọc ở src/app/page.tsx).
+  const homeCategories = useMemo(
+    () =>
+      list.filter(
+        (c) =>
+          normGroup(c.group) !== "dong-may" && !HIDDEN_CATEGORY_SLUGS.has(c.slug),
+      ),
+    [list],
+  );
+
+  // Đồng bộ lại thứ tự trong state `list` sau khi lưu ở tab "Thứ tự trang chủ".
+  function handleOrderSaved(orderedSlugs: string[]) {
+    const rank = new Map(orderedSlugs.map((slug, idx) => [slug, idx]));
+    setList((prev) =>
+      [...prev].sort((a, b) => {
+        const ra = rank.get(a.slug);
+        const rb = rank.get(b.slug);
+        if (ra !== undefined && rb !== undefined) return ra - rb;
+        if (ra !== undefined) return -1;
+        if (rb !== undefined) return 1;
+        return 0;
+      }),
+    );
+  }
 
   // Gom sản phẩm theo slug dòng máy để mở rộng NGAY trong cây (không chuyển trang).
   const bySeries = useMemo(() => {
@@ -547,13 +575,15 @@ export function CategoryAdminTable({
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setAll(!allOpen)}
-            className="flex h-9 items-center rounded-lg border border-line px-3 text-[13px] font-medium text-ink-2 transition hover:border-green hover:text-green-d"
-          >
-            {allOpen ? "Thu gọn tất cả" : "Mở tất cả"}
-          </button>
+          {tab === "tree" && (
+            <button
+              type="button"
+              onClick={() => setAll(!allOpen)}
+              className="flex h-9 items-center rounded-lg border border-line px-3 text-[13px] font-medium text-ink-2 transition hover:border-green hover:text-green-d"
+            >
+              {allOpen ? "Thu gọn tất cả" : "Mở tất cả"}
+            </button>
+          )}
           <Link
             href="/admin/danh-muc/them"
             className="flex h-9 items-center gap-1.5 rounded-lg bg-green px-3.5 text-sm font-semibold text-white transition hover:bg-green-d"
@@ -564,6 +594,38 @@ export function CategoryAdminTable({
         </div>
       </div>
 
+      {/* Thanh chuyển chế độ: cây danh mục vs sắp xếp 1 danh sách duy nhất cho trang chủ */}
+      <div className="flex items-center gap-1 border-b border-line bg-[#FAFBF9] px-4 pt-2">
+        <button
+          type="button"
+          onClick={() => setTab("tree")}
+          className={`rounded-t-lg border-b-2 px-3.5 py-2 text-[13px] font-semibold transition ${
+            tab === "tree"
+              ? "border-green bg-white text-green-d"
+              : "border-transparent text-ink-2 hover:text-ink"
+          }`}
+        >
+          Danh mục &amp; dòng máy
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("homeOrder")}
+          className={`rounded-t-lg border-b-2 px-3.5 py-2 text-[13px] font-semibold transition ${
+            tab === "homeOrder"
+              ? "border-green bg-white text-green-d"
+              : "border-transparent text-ink-2 hover:text-ink"
+          }`}
+        >
+          Thứ tự trên trang chủ ({homeCategories.length})
+        </button>
+      </div>
+
+      {tab === "homeOrder" ? (
+        <HomeCategoryOrder
+          categories={homeCategories}
+          onSaved={handleOrderSaved}
+        />
+      ) : (
       <div className="flex flex-col gap-3 p-2 sm:p-3">
         {sections.map((sec) => {
           const isBrand = brandGroups.has(sec.key);
@@ -612,6 +674,7 @@ export function CategoryAdminTable({
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }

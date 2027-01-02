@@ -14,10 +14,8 @@ const ITEMS: { label: string; href: string; icon: CategoryIconName }[] = [
   { label: "MSI", href: "/msi", icon: "msi" },
   { label: "MacBook", href: "/macbook", icon: "macbook" },
   { label: "Gaming", href: "/laptop-gaming", icon: "gaming" },
-  { label: "Máy trạm - Đồ họa", href: "/laptop-do-hoa", icon: "graphic" },
+  { label: "Đồ họa - Kỹ thuật", href: "/laptop-do-hoa-ky-thuat", icon: "graphic" },
   { label: "Văn phòng", href: "/laptop-van-phong", icon: "office" },
-  { label: "PC đồng bộ", href: "/pc", icon: "pc" },
-  { label: "Phụ kiện", href: "/phu-kien", icon: "accessory" },
   { label: "Thu cũ đổi mới", href: "/thu-cu-doi-moi", icon: "used" },
 ];
 

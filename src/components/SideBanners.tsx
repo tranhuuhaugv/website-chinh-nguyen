@@ -7,8 +7,13 @@ import type { BannerAccent, BannerItem, SideBanner } from "@/lib/types";
 import { CloseIcon } from "./icons";
 
 // Banner treo dọc 2 bên trang. Chỉ hiện khi màn hình đủ rộng (>=1560px) để không
-// đè lên nội dung (khung giữa 1200px). Có nút đóng + TỰ MỜ ẨN khi cuộn tới footer
-// (không đè dải ảnh/footer). Client Component vì cần state đóng + theo dõi cuộn.
+// đè lên nội dung (khung giữa 1200px, padding ngang 20px -> ruột 1160px).
+// Tự canh ngang đỉnh HeroSlider (kể cả khi bật dải chào Tết/Giáng Sinh phía trên
+// Header) + tự mờ ẩn khi cuộn tới footer. Client Component vì cần state đóng + theo dõi cuộn.
+
+const STICKY_TOP_MIN = 24;
+const DEFAULT_TOP = 123;
+const BANNER_HEIGHT = 430;
 
 const GRADIENT: Record<BannerAccent, string> = {
   green: "bg-[linear-gradient(160deg,#0B5E2C,#063619)]",
@@ -19,12 +24,14 @@ const GRADIENT: Record<BannerAccent, string> = {
 function SideFrame({
   side,
   href,
+  top,
   onClose,
   dim,
   children,
 }: {
   side: "left" | "right";
   href: string;
+  top: number;
   onClose: () => void;
   /** Mờ + tắt tương tác khi cuộn tới footer (tránh đè nội dung). */
   dim: boolean;
@@ -32,11 +39,13 @@ function SideFrame({
 }) {
   return (
     <aside
-      className={`fixed top-[130px] z-40 hidden w-[150px] transition-opacity duration-300 min-[1560px]:block ${
-        // Đặt ngay sát cột nội dung (rộng 1200px, canh giữa): 600 + 150 + 16 = 766.
+      style={{ top }}
+      className={`fixed z-40 hidden w-[150px] transition-opacity duration-300 min-[1560px]:block ${
+        // Đặt ngay sát khung nội dung (1200px - 40px padding = 1160px -> nửa = 580):
+        // 580 + 16 (khoảng cách) + 150 (rộng banner) = 746px.
         side === "left"
-          ? "left-[calc(50%-766px)]"
-          : "right-[calc(50%-766px)]"
+          ? "left-[calc(50%-746px)]"
+          : "right-[calc(50%-746px)]"
       } ${dim ? "pointer-events-none opacity-0" : "opacity-100"}`}
     >
       <div className="relative">
@@ -90,22 +99,35 @@ export function SideBanners({
   images?: BannerItem[];
 }) {
   const [hidden, setHidden] = useState({ left: false, right: false });
-  // Tự ẩn khi footer chạm tới vùng banner (banner cao ~560px tính từ đỉnh).
+  // Tự canh top ngang đỉnh HeroSlider (tránh đè lên Header khi bật dải chào Tết/Noel).
+  const [top, setTop] = useState(DEFAULT_TOP);
+  // Tự ẩn khi footer chạm tới vùng banner.
   const [nearFooter, setNearFooter] = useState(false);
 
   useEffect(() => {
+    const main = document.querySelector("main");
     const footer = document.querySelector("footer");
-    if (!footer) return;
-    // Ẩn khi đỉnh footer lên tới vùng banner (banner cao ~560px tính từ đỉnh).
-    const onScroll = () => {
-      setNearFooter(footer.getBoundingClientRect().top < 580);
+
+    const update = () => {
+      // HeroSlider nằm đầu <main> với py-4 (16px) -> đỉnh khung hero = main.top + 16.
+      const nextTop = main
+        ? Math.max(STICKY_TOP_MIN, Math.round(main.getBoundingClientRect().top + 16))
+        : DEFAULT_TOP;
+      setTop(nextTop);
+
+      if (footer) {
+        setNearFooter(footer.getBoundingClientRect().top < nextTop + BANNER_HEIGHT + 20);
+      }
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+
+    update();
+    const raf = window.requestAnimationFrame(update);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
     };
   }, []);
 
@@ -158,6 +180,7 @@ export function SideBanners({
             key={s.key}
             side={s.key}
             href={s.href}
+            top={top}
             dim={nearFooter}
             onClose={() => setHidden((h) => ({ ...h, [s.key]: true }))}
           >
