@@ -173,6 +173,10 @@ interface GeminiResponse {
 
 let cachedGeminiEndpointMode: "aistudio" | "vertex" | null = null;
 
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 async function callGeminiNative(body: Record<string, unknown>): Promise<GeminiResponse> {
   if (!config.geminiApiKey) {
     throw new Error(
@@ -180,63 +184,78 @@ async function callGeminiNative(body: Record<string, unknown>): Promise<GeminiRe
     );
   }
 
-  const model = encodeURIComponent(config.geminiModel);
-  const endpoints: Array<{ mode: "aistudio" | "vertex"; url: string }> =
-    cachedGeminiEndpointMode === "vertex"
-      ? [
-          {
-            mode: "vertex",
-            url: `https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent`,
-          },
-          {
-            mode: "aistudio",
-            url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-          },
-        ]
-      : [
-          {
-            mode: "aistudio",
-            url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-          },
-          {
-            mode: "vertex",
-            url: `https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent`,
-          },
-        ];
+  // Nếu model chính gặp quá tải (503/429) -> tự động retry và fallback sang model lite
+  const candidateModels = Array.from(
+    new Set([config.geminiModel, "gemini-flash-lite-latest"])
+  );
 
   const errors: string[] = [];
 
-  for (const ep of endpoints) {
-    const res = await fetch(ep.url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": config.geminiApiKey,
-      },
-      body: JSON.stringify(body),
-    });
+  for (const rawModel of candidateModels) {
+    const model = encodeURIComponent(rawModel);
+    const endpoints: Array<{ mode: "aistudio" | "vertex"; url: string }> =
+      cachedGeminiEndpointMode === "vertex"
+        ? [
+            {
+              mode: "vertex",
+              url: `https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent`,
+            },
+            {
+              mode: "aistudio",
+              url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+            },
+          ]
+        : [
+            {
+              mode: "aistudio",
+              url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+            },
+            {
+              mode: "vertex",
+              url: `https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent`,
+            },
+          ];
 
-    const rawText = await res.text();
-    let data: GeminiResponse = {};
-    try {
-      data = JSON.parse(rawText) as GeminiResponse;
-    } catch {
-      // non-JSON response
+    for (const ep of endpoints) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const res = await fetch(ep.url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": config.geminiApiKey,
+          },
+          body: JSON.stringify(body),
+        });
+
+        const rawText = await res.text();
+        let data: GeminiResponse = {};
+        try {
+          data = JSON.parse(rawText) as GeminiResponse;
+        } catch {
+          // non-JSON response
+        }
+
+        if (res.ok) {
+          cachedGeminiEndpointMode = ep.mode;
+          return data;
+        }
+
+        const errMsg = data.error?.message || rawText.slice(0, 300) || `HTTP ${res.status}`;
+        errors.push(`[${ep.mode}/${rawModel}] HTTP ${res.status}: ${errMsg}`);
+
+        // Quá tải tạm thời (503/429) -> đợi 1.5s thử lại 1 lần, nếu vẫn bận thì chuyển sang model dự phòng
+        if (res.status === 503 || res.status === 429) {
+          if (attempt === 0) {
+            await sleep(1500);
+            continue;
+          }
+          break;
+        }
+
+        // Lỗi auth/model (401/403/404) -> không retry cùng endpoint, thử endpoint/model tiếp theo
+        break;
+      }
     }
-
-    if (res.ok) {
-      cachedGeminiEndpointMode = ep.mode;
-      return data;
-    }
-
-    const errMsg = data.error?.message || rawText.slice(0, 300) || `HTTP ${res.status}`;
-    errors.push(`[${ep.mode}] HTTP ${res.status}: ${errMsg}`);
-
-    // Nếu 401/403/404 thì thử endpoint còn lại (AI Studio <-> Vertex Express cho key AQ.)
-    if (res.status === 401 || res.status === 403 || res.status === 404) {
-      continue;
-    }
-    throw new Error(errors.join(" | "));
   }
 
   throw new Error(errors.join("\n"));
